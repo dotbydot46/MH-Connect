@@ -561,47 +561,35 @@ document.querySelectorAll("[data-map-load]").forEach((button) => {
   });
 });
 
-function getLondonParts() {
-  const formatter = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Europe/London",
-    weekday: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false
-  });
-  const parts = Object.fromEntries(formatter.formatToParts(new Date()).map(part => [part.type, part.value]));
-  return { weekday: parts.weekday, hour: Number(parts.hour), minute: Number(parts.minute) };
+const MH_HOLIDAY_DATES = new Set(["2026-12-25", "2026-12-26", "2026-12-28", "2027-01-01"]);
+const mhLondonClock = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/London", weekday: "short", year: "numeric",
+  month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+});
+
+function mhHoursAt(date) {
+  const p = Object.fromEntries(mhLondonClock.formatToParts(date).map(part => [part.type, part.value]));
+  const key = `${p.year}-${p.month}-${p.day}`;
+  const shortHours = MH_HOLIDAY_DATES.has(key) || p.weekday === "Sun";
+  return { key, minutes: Number(p.hour) * 60 + Number(p.minute), open: shortHours ? 600 : 540, close: shortHours ? 1080 : 1170 };
 }
 
-function updateOpenStatus() {
-  const targets = document.querySelectorAll("[data-open-status]");
-  if (!targets.length) return;
-  const { weekday, hour, minute } = getLondonParts();
-  const minutes = hour * 60 + minute;
-  const isSunday = weekday === "Sun";
-  const open = isSunday ? 10 * 60 : 9 * 60;
-  const close = isSunday ? 18 * 60 : 19 * 60 + 30;
-  const isOpen = minutes >= open && minutes < close;
-  const closingLabel = isSunday ? "6:00 PM" : "7:30 PM";
-  let nextLabel;
+function updateOpenStatus(now = new Date()) {
+  const today = mhHoursAt(now);
+  const tomorrow = mhHoursAt(new Date(Date.parse(today.key + "T12:00:00Z") + 86400000));
+  const isOpen = today.minutes >= today.open && today.minutes < today.close;
+  const beforeOpening = today.minutes < today.open;
+  const nextTime = (beforeOpening ? today.open : tomorrow.open) === 600 ? "10:00 AM" : "9:00 AM";
+  const status = isOpen
+    ? `Open now • Closes ${today.close === 1080 ? "6:00 PM" : "7:30 PM"}`
+    : `Closed now • Opens ${beforeOpening ? "today" : "tomorrow"} ${nextTime}`;
 
-  if (minutes < open) {
-    nextLabel = isSunday ? "today 10:00 AM" : "today 9:00 AM";
-  } else if (weekday === "Sat") {
-    nextLabel = "Sunday 10:00 AM";
-  } else if (isSunday) {
-    nextLabel = "Monday 9:00 AM";
-  } else {
-    nextLabel = "tomorrow 9:00 AM";
-  }
-
-  const text = isOpen
-    ? `Open now • Closes ${closingLabel}`
-    : `Closed now • Opens ${nextLabel}`;
-
-  targets.forEach((target) => {
-    target.textContent = text;
+  document.querySelectorAll("[data-open-status]").forEach(target => {
+    target.textContent = status;
     target.classList.toggle("is-open", isOpen);
+  });
+  document.querySelectorAll("[data-holiday-hours]").forEach(notice => {
+    notice.hidden = today.key > "2027-01-01";
   });
 }
 updateOpenStatus();
