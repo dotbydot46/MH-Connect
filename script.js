@@ -561,7 +561,8 @@ document.querySelectorAll("[data-map-load]").forEach((button) => {
   });
 });
 
-const MH_HOLIDAY_DATES = new Set(["2026-12-25", "2026-12-26", "2026-12-28", "2027-01-01"]);
+const MH_HOLIDAY_DATES = new Set(["2026-12-26", "2026-12-28", "2027-01-01"]);
+const MH_CLOSED_DATES = new Set(["2026-12-25"]);
 const mhLondonClock = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Europe/London", weekday: "short", year: "numeric",
   month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
@@ -571,18 +572,26 @@ function mhHoursAt(date) {
   const p = Object.fromEntries(mhLondonClock.formatToParts(date).map(part => [part.type, part.value]));
   const key = `${p.year}-${p.month}-${p.day}`;
   const shortHours = MH_HOLIDAY_DATES.has(key) || p.weekday === "Sun";
-  return { key, minutes: Number(p.hour) * 60 + Number(p.minute), open: shortHours ? 600 : 540, close: shortHours ? 1080 : 1170 };
+  return { key, minutes: Number(p.hour) * 60 + Number(p.minute), closed: MH_CLOSED_DATES.has(key), open: shortHours ? 600 : 540, close: shortHours ? 1080 : 1170 };
 }
 
 function updateOpenStatus(now = new Date()) {
   const today = mhHoursAt(now);
-  const tomorrow = mhHoursAt(new Date(Date.parse(today.key + "T12:00:00Z") + 86400000));
-  const isOpen = today.minutes >= today.open && today.minutes < today.close;
-  const beforeOpening = today.minutes < today.open;
-  const nextTime = (beforeOpening ? today.open : tomorrow.open) === 600 ? "10:00 AM" : "9:00 AM";
+  const isOpen = !today.closed && today.minutes >= today.open && today.minutes < today.close;
+  const beforeOpening = !today.closed && today.minutes < today.open;
+  let daysAhead = 0;
+  let next = today;
+  if (!beforeOpening && !isOpen) {
+    do {
+      daysAhead++;
+      next = mhHoursAt(new Date(Date.parse(today.key + "T12:00:00Z") + daysAhead * 86400000));
+    } while (next.closed);
+  }
+  const nextTime = next.open === 600 ? "10:00 AM" : "9:00 AM";
+  const nextDay = daysAhead === 0 ? "today" : daysAhead === 1 ? "tomorrow" : new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", weekday: "long" }).format(new Date(Date.parse(next.key + "T12:00:00Z")));
   const status = isOpen
     ? `Open now • Closes ${today.close === 1080 ? "6:00 PM" : "7:30 PM"}`
-    : `Closed now • Opens ${beforeOpening ? "today" : "tomorrow"} ${nextTime}`;
+    : `Closed now • Opens ${nextDay} ${nextTime}`;
 
   document.querySelectorAll("[data-open-status]").forEach(target => {
     target.textContent = status;
