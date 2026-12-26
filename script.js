@@ -156,10 +156,12 @@ function createAnalyticsConsentBanner() {
   return banner;
 }
 
-function showAnalyticsConsentBanner() {
+function showAnalyticsConsentBanner({ focusAccept = false } = {}) {
   const banner = createAnalyticsConsentBanner();
   banner.hidden = false;
-  banner.querySelector("[data-analytics-accept]")?.focus({ preventScroll: true });
+  if (focusAccept) {
+    banner.querySelector("[data-analytics-accept]")?.focus({ preventScroll: true });
+  }
 }
 
 function addAnalyticsSettingsControl() {
@@ -177,7 +179,7 @@ function addAnalyticsSettingsControl() {
 document.addEventListener("click", (event) => {
   if (!event.target.closest("[data-analytics-settings]")) return;
   event.preventDefault();
-  showAnalyticsConsentBanner();
+  showAnalyticsConsentBanner({ focusAccept: true });
 });
 
 addAnalyticsSettingsControl();

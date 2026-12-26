@@ -28,10 +28,21 @@ Live site: https://mhconnect.uk/
 
 The public site uses only two approved real photographs: the MH Connect storefront and shop interior. All other service explanation uses text and one consistent line-icon system. Generated product or service scenes are not used.
 
-All public pages share `site.css`; page-specific override stylesheets are not used. To preview or validate the multi-page build locally:
+All public pages share `site.css`; page-specific override stylesheets are not used. GitHub Pages serves the root HTML files on `main` directly. Vite is used for local preview and build checks only.
+
+Shared header, holiday notice, footer, cache-busting asset versions, social tags and FAQ JSON-LD are kept in sync from:
+
+- `partials/header.html`
+- `partials/holiday-notice.html`
+- `partials/footer.html`
+- `partials/asset-version.txt`
+
+After editing those files, write the result into the root HTML pages:
 
 ```sh
 npm install
+npm run sync
+npm run check
 npm run dev
 npm run build
 ```

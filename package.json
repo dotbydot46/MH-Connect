@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "vite build"
+    "sync": "node scripts/sync-site.mjs",
+    "check": "node scripts/sync-site.mjs --check && node scripts/check-site.mjs",
+    "build": "npm run check && vite build"
   },
   "devDependencies": {
     "vite": "^7.1.7"
