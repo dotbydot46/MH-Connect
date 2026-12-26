@@ -192,7 +192,7 @@ const SHOP_PHONE_DISPLAY = "07337 323727";
 const SHOP_PHONE_TEL = "+447337323727";
 const SHOP_EMAIL = "info@mhconnect.uk";
 const MIN_FORM_READY_MS = 2000;
-const MIN_FORM_FILL_MS = 1200;
+const MIN_FORM_FILL_MS = 600;
 const ENQUIRY_COOLDOWN_MS = 12000;
 const ENQUIRY_COOLDOWN_KEY = "mh_enquiry_cooldown_until";
 const FIELD_LIMITS = {
@@ -443,6 +443,7 @@ function armEnquiryForm(form) {
 
   const markStarted = () => {
     if (!form.dataset.formStartedAt) form.dataset.formStartedAt = String(Date.now());
+    trackFormStart(form);
   };
   form.addEventListener("focusin", markStarted);
   form.addEventListener("input", markStarted);
@@ -788,7 +789,7 @@ document.querySelectorAll("[data-repair-form]").forEach((form) => {
       armEnquiryForm(form);
       form.dataset.formReadyAt = String(Date.now());
       startEnquiryCooldown();
-      mhTrack("generate_lead", { enquiry_type: "Phone repair enquiry" });
+      trackGenerateLead(form, { enquiry_type: "Phone repair enquiry", contact_method: "repair_form" });
     } catch {
       showEnquiryStatus(
         form,
@@ -874,6 +875,7 @@ whatsappForms.forEach((form) => {
       form_id: form.id,
       contact_method: "whatsapp_form"
     });
+    trackGenerateLead(form, { enquiry_type: title, contact_method: "whatsapp_form" });
   });
 });
 
@@ -956,11 +958,9 @@ document.querySelectorAll("[data-contact-form]").forEach((form) => {
       showEnquiryFallback(form, { whatsappUrl, mailtoUrl });
       if (capture.sent) startEnquiryCooldown();
       setFormBusy(form, false);
-      mhTrack("generate_lead", {
-        enquiry_type: title,
-        form_id: form.id,
-        contact_method: "phone_form"
-      });
+      if (capture.sent) {
+        trackGenerateLead(form, { enquiry_type: title, contact_method: "phone_form" });
+      }
       return;
     }
 
@@ -985,6 +985,7 @@ document.querySelectorAll("[data-contact-form]").forEach((form) => {
         form_id: form.id,
         contact_method: "email_form"
       });
+      trackGenerateLead(form, { enquiry_type: title, contact_method: "email_form" });
       return;
     }
 
@@ -1023,6 +1024,7 @@ document.querySelectorAll("[data-contact-form]").forEach((form) => {
       form_id: form.id,
       contact_method: "whatsapp_form"
     });
+    trackGenerateLead(form, { enquiry_type: title, contact_method: "whatsapp_form" });
   });
 });
 
@@ -1087,6 +1089,23 @@ function mhTrack(eventName, params = {}) {
   };
 
   window.gtag("event", eventName, payload);
+}
+
+function trackFormStart(form) {
+  if (!form || form.dataset.formStartTracked === "true") return;
+  form.dataset.formStartTracked = "true";
+  mhTrack("form_start", {
+    form_id: form.id || form.dataset.formTitle || "enquiry_form",
+    enquiry_type: form.dataset.formTitle || "General enquiry"
+  });
+}
+
+function trackGenerateLead(form, extra = {}) {
+  mhTrack("generate_lead", {
+    enquiry_type: extra.enquiry_type || form?.dataset.formTitle || "General enquiry",
+    form_id: form?.id || "",
+    contact_method: extra.contact_method || "form"
+  });
 }
 
 document.addEventListener("click", (event) => {
