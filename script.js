@@ -1061,6 +1061,7 @@ if (lightbox) {
 if (lightboxClose) lightboxClose.addEventListener("click", closeLightbox);
 
 // Reveal animation with fallback.
+document.documentElement.classList.add("has-reveal");
 const revealItems = document.querySelectorAll(".reveal");
 if ("IntersectionObserver" in window) {
   const revealObserver = new IntersectionObserver((entries) => {
