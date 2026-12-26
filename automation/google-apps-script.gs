@@ -89,7 +89,7 @@ function doPost(event) {
         safeCell_(details.issue || details.message),
         safeCell_(details.quantity),
         safeCell_(details.preference),
-        safeCell_(details.contact_method),
+        safeCell_([details.contact_method, details.phone, details.email].filter(Boolean).join(" · ")),
         safeCell_(payload.page),
         now,
         "",

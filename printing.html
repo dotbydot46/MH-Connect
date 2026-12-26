@@ -13,7 +13,7 @@
   <meta property="og:image" content="https://mhconnect.uk/assets/photos/shop-front.webp" />
   <link rel="icon" href="assets/photos/mh-connect-logo-160.png" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="site.css?v=20261009-social" />
+  <link rel="stylesheet" href="site.css?v=20261226-contact-hours" />
   
   <link rel="canonical" href="https://mhconnect.uk/printing.html" />
   <meta property="og:url" content="https://mhconnect.uk/printing.html" />
@@ -61,6 +61,36 @@
         {
           "@type": "OpeningHoursSpecification",
           "dayOfWeek": "Sunday",
+          "opens": "10:00",
+          "closes": "18:00"
+        }
+      ],
+      "specialOpeningHoursSpecification": [
+        {
+          "@type": "OpeningHoursSpecification",
+          "validFrom": "2026-12-25",
+          "validThrough": "2026-12-25",
+          "opens": "00:00",
+          "closes": "00:00"
+        },
+        {
+          "@type": "OpeningHoursSpecification",
+          "validFrom": "2026-12-26",
+          "validThrough": "2026-12-26",
+          "opens": "10:00",
+          "closes": "18:00"
+        },
+        {
+          "@type": "OpeningHoursSpecification",
+          "validFrom": "2026-12-28",
+          "validThrough": "2026-12-28",
+          "opens": "10:00",
+          "closes": "18:00"
+        },
+        {
+          "@type": "OpeningHoursSpecification",
+          "validFrom": "2027-01-01",
+          "validThrough": "2027-01-01",
           "opens": "10:00",
           "closes": "18:00"
         }
@@ -271,6 +301,10 @@
     </nav>
   </header>
   <main id="main">
+    <aside class="holiday-hours-notice container" data-holiday-hours aria-label="Holiday opening hours">
+      <p><strong>Holiday hours:</strong> Closed on Christmas Day (25 December). Open 10:00 AM to 6:00 PM on 26 and 28 December 2026 and 1 January 2027. Regular hours apply on all other days.</p>
+    </aside>
+
 
     <section class="page-hero" aria-labelledby="printing-title">
       <div class="container page-hero-grid">
@@ -435,7 +469,7 @@
         <h3>Contact Info</h3>
         <div class="footer-contact-list">
           <p><i data-icon="pin"></i><span>59 Lower Addiscombe Road,<br>Croydon CR0 6PQ</span></p>
-          <p><i data-icon="clock"></i><span>Mon–Sat 9:00 AM – 7:30 PM<br>Sunday 10:00 AM – 6:00 PM</span></p>
+          <p><i data-icon="clock"></i><span>Mon–Sat 9:00 AM – 7:30 PM<br>Sunday 10:00 AM – 6:00 PM<br><span data-holiday-hours>Holiday hours: closed 25 Dec; 10:00 AM–6:00 PM on 26 and 28 Dec 2026 and 1 Jan 2027</span></span></p>
           <p><i data-icon="phone"></i><a href="tel:+447337323727">07337 323727</a></p>
           <p><i data-icon="whatsapp"></i><a href="https://wa.me/447337323727" target="_blank" rel="noopener">07337 323727</a></p>
           <p><i data-icon="mail"></i><a href="mailto:info@mhconnect.uk">info@mhconnect.uk</a></p>
@@ -448,6 +482,6 @@
     </div>
   </footer>
   <a class="floating-wa" href="https://wa.me/447337323727?text=Hi%20MH%20Connect%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noopener" aria-label="WhatsApp MH Connect"><i data-icon="whatsapp"></i>WhatsApp</a>
-  <script type="module" src="script.js?v=20261009-social"></script>
+  <script type="module" src="script.js?v=20261226-contact-hours"></script>
 </body>
 </html>
