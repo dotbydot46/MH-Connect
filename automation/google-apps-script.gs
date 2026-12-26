@@ -66,6 +66,7 @@ function doPost(event) {
   try {
     const payload = JSON.parse(event && event.postData && event.postData.contents || "{}");
     validatePayload_(payload);
+    enforceSpamGuards_(payload);
 
     const sheet = getLeadSheet_();
     const lock = LockService.getScriptLock();
@@ -188,9 +189,61 @@ function getLeadSheet_(spreadsheetOverride) {
 function validatePayload_(payload) {
   const reference = String(payload.reference || "");
   const page = String(payload.page || "");
+  const details = payload.details || {};
+  const name = String(details.name || "").trim();
   if (!/^MHC-\d{8}-[A-Z0-9]{6}$/.test(reference)) throw new Error("Invalid reference");
   if (!page.startsWith(CONFIG.ALLOWED_PAGE_PREFIX) && page !== "/") throw new Error("Invalid page");
   if (JSON.stringify(payload).length > 12000) throw new Error("Payload too large");
+  if (name && (name.length < 2 || name.length > 80 || /https?:|www\./i.test(name))) {
+    throw new Error("Invalid name");
+  }
+  if (String(details.message || "").length > 2000) throw new Error("Message too long");
+  if (String(details.phone || "").replace(/\D/g, "").length > 15) throw new Error("Invalid phone");
+  if (details.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(details.email).trim())) {
+    throw new Error("Invalid email");
+  }
+}
+
+function enforceSpamGuards_(payload) {
+  const details = payload.details || {};
+  if (String(payload.website || details.website || "").trim()) {
+    throw new Error("Rejected");
+  }
+
+  const startedAt = Number(payload.formStartedAt || 0);
+  const submittedAt = Number(payload.submittedAt || 0);
+  if (startedAt && submittedAt && submittedAt - startedAt < 1200) {
+    throw new Error("Submitted too quickly");
+  }
+
+  const cache = CacheService.getScriptCache();
+  const minuteKey = "burst:" + Math.floor(Date.now() / 60000);
+  const burst = Number(cache.get(minuteKey) || 0) + 1;
+  cache.put(minuteKey, String(burst), 120);
+  if (burst > 30) throw new Error("Rate limited");
+
+  const fingerprint = enquiryFingerprint_(payload);
+  const fingerprintKey = "fp:" + fingerprint;
+  const repeats = Number(cache.get(fingerprintKey) || 0) + 1;
+  cache.put(fingerprintKey, String(repeats), 600);
+  if (repeats > 3) throw new Error("Duplicate enquiry");
+}
+
+function enquiryFingerprint_(payload) {
+  const details = payload.details || {};
+  const raw = [
+    payload.enquiryType || "",
+    details.name || "",
+    details.phone || "",
+    details.email || "",
+    details.model || details.device || details.item || "",
+    details.message || details.issue || ""
+  ].join("|").toLowerCase();
+  const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, raw);
+  return digest.map(function (byte) {
+    const value = byte < 0 ? byte + 256 : byte;
+    return ("0" + value.toString(16)).slice(-2);
+  }).join("").slice(0, 24);
 }
 
 function referenceExists_(sheet, reference) {

@@ -14,10 +14,11 @@ The website is designed around one simple loop:
    - Official hours: Monday–Saturday 9:00 AM–7:30 PM; Sunday 10:00 AM–6:00 PM.
 
 2. **Structured enquiries**
-   - Every website form creates a reference in the format `MHC-YYYYMMDD-XXXXXX`.
+   - Every website form creates a reference in the format `MHC-YYYYMMDD-XXXXXX`, including repair enquiries sent through n8n.
    - The form prepares a complete WhatsApp message instead of sending a vague “how much?” enquiry.
    - WhatsApp forms do not ask customers to re-enter their phone number.
    - Repair enquiries ask for the model, issue and details needed to check price, stock, time and warranty.
+   - If WhatsApp or the lead tracker cannot complete the handoff, the form shows clickable WhatsApp, phone and email options instead of claiming success.
 
 3. **Trust before the sale**
    - Repair quality, deposit and warranty expectations are explained before the customer agrees.

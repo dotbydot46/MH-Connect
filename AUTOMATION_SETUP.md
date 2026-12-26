@@ -25,6 +25,22 @@ The website creates a unique reference, adds the enquiry to the private MH Conne
 
 The deployed collector validates the original `/MH-Connect/` source prefix. `getLeadSourcePage()` in `script.js` preserves that value when the site is served from the custom domain, so the existing deployment URL keeps working. If the collector is later changed to accept root-domain paths directly, create a new Apps Script deployment version and submit a test enquiry before removing this compatibility mapping.
 
+## Manual follow-up after this reliability update
+
+The website changes work with the current live Google Sheet deployment. Extra payload fields such as `formStartedAt` are ignored until Apps Script is updated.
+
+To turn on the server-side spam guards:
+
+1. Open the private MH Connect Leads Sheet.
+2. Open **Extensions → Apps Script**.
+3. Replace the script with the latest `automation/google-apps-script.gs`.
+4. Use **Deploy → Manage deployments → Edit → New version → Deploy**. Keep the existing web app URL if it is unchanged.
+5. Submit one real test enquiry and confirm the Sheet still receives the `MHC-…` reference.
+
+Until that redeploy, client-side honeypot, timing, validation and cooldown checks still run. The live collector continues to accept the existing payload shape.
+
+Repair enquiries go to n8n, not the Google Sheet. The website now sends `reference` and `enquiry_reference`, and also puts the same `MHC-…` value at the top of `message` so the current workflow can keep working without a mapping change. If you want n8n to reject bursts or incomplete payloads, add a Rate Limit or IF validation node on `repair-lead-capture`. That n8n edit is optional and is not required for the website update.
+
 ## Data and safety rules
 
 - Keep the Sheet private and use two-step verification on the Google account.

@@ -189,6 +189,27 @@ if (getAnalyticsPreference() === "granted") {
 
 const WHATSAPP_NUMBER = "447337323727";
 const SHOP_PHONE_DISPLAY = "07337 323727";
+const SHOP_PHONE_TEL = "+447337323727";
+const SHOP_EMAIL = "info@mhconnect.uk";
+const MIN_FORM_READY_MS = 2000;
+const MIN_FORM_FILL_MS = 1200;
+const ENQUIRY_COOLDOWN_MS = 12000;
+const ENQUIRY_COOLDOWN_KEY = "mh_enquiry_cooldown_until";
+const FIELD_LIMITS = {
+  name: 80,
+  phone: 30,
+  email: 120,
+  model: 80,
+  device: 80,
+  item: 80,
+  issue: 80,
+  service: 80,
+  quantity: 40,
+  warranty_id: 40,
+  preference: 120,
+  contact_method: 40,
+  message: 2000
+};
 
 // Private Google Apps Script endpoint for the MH Connect lead tracker.
 const LEAD_CAPTURE_ENDPOINT = "https://script.google.com/macros/s/AKfycbwMKv28QJQCA-6jUWLcPS73Apn-LGvD1Eob5TTqXtqPVy3i2tgDwWAb_9n2Ol0aWH1w/exec";
@@ -324,28 +345,71 @@ function makeEnquiryReference() {
   return `MHC-${date}-${random}`;
 }
 
-function showEnquiryStatus(form, reference, message, state = "success") {
-  let status = form.querySelector("[data-form-status]");
+function enquiryStatusElement(form) {
+  let status = form.querySelector("[data-form-status], [data-repair-status]");
   if (!status) {
     status = document.createElement("p");
     status.className = "form-status";
     status.dataset.formStatus = "";
     status.setAttribute("role", "status");
     status.setAttribute("aria-live", "polite");
+    status.setAttribute("aria-atomic", "true");
     form.querySelector('button[type="submit"]')?.insertAdjacentElement("afterend", status);
   }
+  return status;
+}
+
+function fallbackActionsElement(form) {
+  let fallback = form.querySelector("[data-form-fallback]");
+  if (!fallback) {
+    fallback = document.createElement("div");
+    fallback.className = "form-fallback";
+    fallback.dataset.formFallback = "";
+    fallback.hidden = true;
+    enquiryStatusElement(form).insertAdjacentElement("afterend", fallback);
+  }
+  return fallback;
+}
+
+function showEnquiryStatus(form, reference, message, state = "success") {
+  const status = enquiryStatusElement(form);
   status.hidden = false;
   status.dataset.state = state;
+  status.setAttribute("aria-live", state === "error" || state === "warning" ? "assertive" : "polite");
   if (message) {
     status.innerHTML = message;
   } else {
-    status.textContent = `Enquiry ${reference} is ready. WhatsApp is opening with the details.`;
+    status.textContent = `Enquiry ${reference} is ready. Use the WhatsApp, phone or email options if you still need to send it.`;
   }
+}
+
+function hideEnquiryFallback(form) {
+  const fallback = form.querySelector("[data-form-fallback]");
+  if (fallback) fallback.hidden = true;
+}
+
+function showEnquiryFallback(form, options = {}) {
+  const fallback = fallbackActionsElement(form);
+  const whatsappUrl = options.whatsappUrl || `https://wa.me/${WHATSAPP_NUMBER}`;
+  const mailtoUrl = options.mailtoUrl || `mailto:${SHOP_EMAIL}`;
+  const intro = options.intro || "If you still need to send this enquiry, use one of these options:";
+  fallback.hidden = false;
+  fallback.innerHTML = `
+    <p>${escapeHtml(intro)}</p>
+    <div class="form-fallback__actions">
+      <a class="btn btn-outline" href="${escapeHtml(whatsappUrl)}" target="_blank" rel="noopener">Open WhatsApp</a>
+      <a class="btn btn-outline" href="tel:${SHOP_PHONE_TEL}">Call ${SHOP_PHONE_DISPLAY}</a>
+      <a class="btn btn-outline" href="${escapeHtml(mailtoUrl)}">Email ${SHOP_EMAIL}</a>
+    </div>`;
 }
 
 function isPlausiblePhone(value) {
   const digits = String(value || "").replace(/\D/g, "");
   return digits.length >= 10 && digits.length <= 15;
+}
+
+function isPlausibleEmail(value) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || "").trim());
 }
 
 function escapeHtml(value) {
@@ -354,6 +418,122 @@ function escapeHtml(value) {
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
+}
+
+function cooldownRemainingMs() {
+  try {
+    return Math.max(0, Number(window.sessionStorage.getItem(ENQUIRY_COOLDOWN_KEY) || 0) - Date.now());
+  } catch {
+    return 0;
+  }
+}
+
+function startEnquiryCooldown() {
+  try {
+    window.sessionStorage.setItem(ENQUIRY_COOLDOWN_KEY, String(Date.now() + ENQUIRY_COOLDOWN_MS));
+  } catch {
+    // Cooldown still applies through the in-memory submit lock on this page.
+  }
+}
+
+function armEnquiryForm(form) {
+  if (!form || form.dataset.enquiryArmed === "true") return;
+  form.dataset.enquiryArmed = "true";
+  form.dataset.formReadyAt = String(Date.now());
+
+  const markStarted = () => {
+    if (!form.dataset.formStartedAt) form.dataset.formStartedAt = String(Date.now());
+  };
+  form.addEventListener("focusin", markStarted);
+  form.addEventListener("input", markStarted);
+  form.addEventListener("change", markStarted);
+
+  form.querySelectorAll("input, textarea").forEach((field) => {
+    const limit = FIELD_LIMITS[field.name];
+    if (limit && !field.maxLength) field.maxLength = limit;
+  });
+}
+
+function enquiryGuardMessage(form) {
+  if (String(form.elements.website?.value || "").trim()) return "honeypot";
+  if (form.dataset.submitting === "true") return "This enquiry is already being sent.";
+
+  const now = Date.now();
+  const readyAt = Number(form.dataset.formReadyAt || 0);
+  const startedAt = Number(form.dataset.formStartedAt || 0);
+  if (!readyAt || now - readyAt < MIN_FORM_READY_MS || !startedAt || now - startedAt < MIN_FORM_FILL_MS) {
+    return "Please wait a moment, check your details, then send the enquiry again.";
+  }
+
+  if (cooldownRemainingMs() > 0) {
+    return "Please wait a few seconds before sending another enquiry.";
+  }
+  return "";
+}
+
+function validateEnquiryDetails(details, options = {}) {
+  const name = String(details.name || "").trim();
+  if (name.length < 2 || name.length > FIELD_LIMITS.name || !/[A-Za-z\u00C0-\u024F]/.test(name) || /https?:|www\./i.test(name)) {
+    return "Please enter your name.";
+  }
+  if (options.requirePhone && !isPlausiblePhone(details.phone)) {
+    return "Please enter a phone number MH Connect can use, including the area code.";
+  }
+  if (details.phone && !isPlausiblePhone(details.phone)) {
+    return "Please enter a phone number MH Connect can use, including the area code.";
+  }
+  if (details.email && (details.email.length > FIELD_LIMITS.email || !isPlausibleEmail(details.email))) {
+    return "Please enter a valid email address.";
+  }
+  if (options.requireEmail && !isPlausibleEmail(details.email)) {
+    return "Please enter a valid email address.";
+  }
+
+  const message = String(details.message || "");
+  if (options.requireMessage && message.trim().length < 8) {
+    return "Please add a few more details so MH Connect can help.";
+  }
+  if (message.length > FIELD_LIMITS.message) {
+    return "Please shorten your message and try again.";
+  }
+  if ((message.match(/https?:\/\//gi) || []).length > 3) {
+    return "Please remove extra links from your message and try again.";
+  }
+  return "";
+}
+
+function setFormBusy(form, busy) {
+  const button = form.querySelector('button[type="submit"]');
+  form.dataset.submitting = busy ? "true" : "false";
+  if (button) button.disabled = busy;
+  if (busy) form.setAttribute("aria-busy", "true");
+  else form.removeAttribute("aria-busy");
+}
+
+function openExternalHandoff(url) {
+  let popup = null;
+  try {
+    popup = window.open(url, "_blank");
+  } catch {
+    popup = null;
+  }
+  if (!popup || popup.closed) return false;
+  try {
+    popup.opener = null;
+  } catch {
+    // Some browsers block access to the opened window after navigation.
+  }
+  return true;
+}
+
+function enquiryMailto(reference, lines) {
+  return `mailto:${SHOP_EMAIL}?subject=${encodeURIComponent(`MH Connect enquiry ${reference}`)}&body=${encodeURIComponent(lines.join("\n"))}`;
+}
+
+function leadCaptureSummary(capture) {
+  if (capture?.confirmed) return "MH Connect has received the enquiry record.";
+  if (capture?.sent) return "The details were sent to MH Connect, but this page cannot confirm the lead-sheet update.";
+  return "The lead tracker could not be reached from this page.";
 }
 
 function buildEnquiryLines(title, reference, details) {
@@ -436,17 +616,61 @@ function syncContactFormMethod(form) {
   renderPremiumIcons();
 }
 
-function captureEnquiryRecord(payload) {
-  if (!LEAD_CAPTURE_ENDPOINT) return;
-  fetch(LEAD_CAPTURE_ENDPOINT, {
-    method: "POST",
-    mode: "no-cors",
-    keepalive: true,
-    headers: { "Content-Type": "text/plain;charset=UTF-8" },
-    body: JSON.stringify(payload)
-  }).catch(() => {
-    // WhatsApp remains the primary route if the optional automation is unavailable.
-  });
+async function fetchWithTimeout(url, options, timeoutMs) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function captureEnquiryRecord(payload) {
+  if (!LEAD_CAPTURE_ENDPOINT) return { sent: false, confirmed: false, skipped: true };
+
+  const body = JSON.stringify(payload);
+  const headers = { "Content-Type": "text/plain;charset=UTF-8" };
+
+  try {
+    // A readable CORS response is used when the live Apps Script deployment allows it.
+    const response = await fetchWithTimeout(LEAD_CAPTURE_ENDPOINT, {
+      method: "POST",
+      mode: "cors",
+      redirect: "follow",
+      headers,
+      body
+    }, 12000);
+
+    if (response.ok) {
+      try {
+        const data = await response.json();
+        if (data && data.ok) {
+          return { sent: true, confirmed: true, duplicate: Boolean(data.duplicate) };
+        }
+        return { sent: true, confirmed: false, rejected: true };
+      } catch {
+        return { sent: true, confirmed: false };
+      }
+    }
+  } catch {
+    // Google Apps Script often hides the POST body behind a redirect, so the
+    // current live collector still needs the no-cors path below.
+  }
+
+  try {
+    await fetchWithTimeout(LEAD_CAPTURE_ENDPOINT, {
+      method: "POST",
+      mode: "no-cors",
+      keepalive: true,
+      headers,
+      body
+    }, 12000);
+    // Repeating the same MHC reference is safe: the collector ignores duplicates.
+    return { sent: true, confirmed: false, opaque: true };
+  } catch {
+    return { sent: false, confirmed: false };
+  }
 }
 
 function getLeadSourcePage() {
@@ -455,97 +679,201 @@ function getLeadSourcePage() {
   return `/MH-Connect${path.startsWith("/") ? path : `/${path}`}`;
 }
 
+document.querySelectorAll("[data-whatsapp-form], [data-contact-form], [data-repair-form]").forEach(armEnquiryForm);
+
+function buildLeadPayload(form, title, reference, details) {
+  return {
+    reference,
+    createdAt: new Date().toISOString(),
+    enquiryType: title,
+    page: getLeadSourcePage(),
+    details,
+    formStartedAt: Number(form.dataset.formStartedAt || form.dataset.formReadyAt || Date.now()),
+    submittedAt: Date.now()
+  };
+}
+
+function repairHandoffLines(reference, values) {
+  return [
+    "Hi MH Connect, I would like to make a repair enquiry.",
+    "",
+    `Reference: ${reference}`,
+    "Enquiry type: Phone repair enquiry",
+    `Name: ${values.name}`,
+    `Phone: ${values.phone}`,
+    values.email ? `Email: ${values.email}` : "",
+    `Phone model: ${values.model}`,
+    `Issue: ${values.issue}`,
+    `Repair preference: ${values.preference}`,
+    `Message: ${values.message}`,
+    "",
+    "Please confirm the likely price, availability and next step. I can send photos if that helps."
+  ].filter((line, index, lines) => line || lines[index - 1] !== "");
+}
+
 // Repair enquiries use a confirmed n8n response rather than the WhatsApp flow.
 document.querySelectorAll("[data-repair-form]").forEach((form) => {
-  const button = form.querySelector('button[type="submit"]');
-  const status = form.querySelector("[data-repair-status]");
-  let submitting = false;
-
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (submitting || !form.reportValidity()) return;
+    if (!form.reportValidity()) return;
 
     const data = new FormData(form);
     const value = (key) => String(data.get(key) || "").trim();
-    if (value("website")) return;
-    if (!value("name") || !value("phone") || !value("model") || !value("message")) {
-      status.hidden = false;
-      status.dataset.state = "error";
-      status.textContent = "Please enter your name, phone number, phone model and repair details.";
+    const guard = enquiryGuardMessage(form);
+    if (guard === "honeypot") return;
+    if (guard) {
+      showEnquiryStatus(form, "", escapeHtml(guard), "warning");
+      hideEnquiryFallback(form);
       return;
     }
 
-    // URL-encoded fields are parsed into n8n's body without a CORS preflight.
-    const payload = new URLSearchParams({
-      customer_name: value("name"),
-      phone_number: value("phone"),
+    const details = {
+      name: value("name"),
+      phone: value("phone"),
       email: value("email"),
-      device_model: value("model"),
-      repair_issue: value("issue"),
-      message: `${value("message")}\n\nRepair preference: ${value("preference")}`,
-      source: "website"
+      model: value("model"),
+      issue: value("issue"),
+      preference: value("preference"),
+      message: value("message")
+    };
+    const validationError = validateEnquiryDetails(details, { requirePhone: true, requireMessage: true });
+    if (validationError) {
+      showEnquiryStatus(form, "", escapeHtml(validationError), "error");
+      hideEnquiryFallback(form);
+      return;
+    }
+
+    const reference = makeEnquiryReference();
+    const lines = repairHandoffLines(reference, details);
+    const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
+    const mailtoUrl = enquiryMailto(reference, lines);
+
+    // URL-encoded fields are parsed into n8n's body without a CORS preflight.
+    // Extra reference fields stay backward compatible; the message also carries
+    // the MHC reference so existing workflows still see it.
+    const payload = new URLSearchParams({
+      customer_name: details.name,
+      phone_number: details.phone,
+      email: details.email,
+      device_model: details.model,
+      repair_issue: details.issue,
+      message: `Reference: ${reference}\n\n${details.message}\n\nRepair preference: ${details.preference}`,
+      source: "website",
+      reference,
+      enquiry_reference: reference
     });
-    submitting = true;
-    button.disabled = true;
-    form.setAttribute("aria-busy", "true");
-    status.hidden = false;
-    status.dataset.state = "pending";
-    status.textContent = "Sending your repair enquiry…";
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 20000);
+
+    setFormBusy(form, true);
+    showEnquiryStatus(form, reference, "Sending your repair enquiry…", "pending");
+    hideEnquiryFallback(form);
 
     try {
-      const response = await fetch(REPAIR_LEAD_ENDPOINT, {
+      const response = await fetchWithTimeout(REPAIR_LEAD_ENDPOINT, {
         method: "POST",
-        body: payload,
-        signal: controller.signal
-      });
+        body: payload
+      }, 20000);
       if (!response.ok) throw new Error(`Repair submission failed: ${response.status}`);
-      status.dataset.state = "success";
-      status.textContent = "Thank you — your repair enquiry has been sent. MH Connect will contact you about the next step.";
+      showEnquiryStatus(
+        form,
+        reference,
+        `Thank you — repair enquiry ${escapeHtml(reference)} has been sent. MH Connect will contact you about the next step.`,
+        "success"
+      );
+      showEnquiryFallback(form, {
+        whatsappUrl,
+        mailtoUrl,
+        intro: "You can also send photos or follow up using WhatsApp, phone or email:"
+      });
       form.reset();
+      armEnquiryForm(form);
+      form.dataset.formReadyAt = String(Date.now());
+      startEnquiryCooldown();
       mhTrack("generate_lead", { enquiry_type: "Phone repair enquiry" });
     } catch {
-      status.dataset.state = "error";
-      status.textContent = "We couldn’t confirm your enquiry was sent. Your details are still here. Please try again, or call 07337 323727 or contact us on WhatsApp.";
+      showEnquiryStatus(
+        form,
+        reference,
+        `We couldn’t confirm that repair enquiry ${escapeHtml(reference)} was sent. Your details are still here. Please try again, or use WhatsApp, phone or email below.`,
+        "error"
+      );
+      showEnquiryFallback(form, { whatsappUrl, mailtoUrl });
     } finally {
-      clearTimeout(timeout);
-      submitting = false;
-      button.disabled = false;
-      form.removeAttribute("aria-busy");
+      setFormBusy(form, false);
     }
   });
 });
 
 whatsappForms.forEach((form) => {
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!form.reportValidity()) return;
 
     const formData = new FormData(form);
-    if (String(formData.get("website") || "").trim()) return;
+    const guard = enquiryGuardMessage(form);
+    if (guard === "honeypot") return;
+    if (guard) {
+      showEnquiryStatus(form, "", escapeHtml(guard), "warning");
+      hideEnquiryFallback(form);
+      return;
+    }
     formData.delete("website");
 
     const title = form.dataset.formTitle || "General enquiry";
-    const reference = makeEnquiryReference();
     const details = collectFormDetails(formData);
+    const validationError = validateEnquiryDetails(details, {
+      requireMessage: Boolean(form.elements.message?.required)
+    });
+    if (validationError) {
+      showEnquiryStatus(form, "", escapeHtml(validationError), "error");
+      hideEnquiryFallback(form);
+      return;
+    }
+
+    const reference = makeEnquiryReference();
     const lines = buildEnquiryLines(title, reference, details);
     const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
-    captureEnquiryRecord({
-      reference,
-      createdAt: new Date().toISOString(),
-      enquiryType: title,
-      page: getLeadSourcePage(),
-      details
-    });
-    showEnquiryStatus(form, reference);
-    // A prepared WhatsApp message is a contact handoff, not a confirmed lead.
+    const mailtoUrl = enquiryMailto(reference, lines);
+
+    setFormBusy(form, true);
+    showEnquiryStatus(form, reference, `Preparing enquiry ${escapeHtml(reference)}…`, "pending");
+    hideEnquiryFallback(form);
+
+    // Open WhatsApp during the submit gesture so a later network wait cannot trigger a blocker.
+    const opened = openExternalHandoff(url);
+    const capture = await captureEnquiryRecord(buildLeadPayload(form, title, reference, details));
+    const captureNote = leadCaptureSummary(capture);
+
+    if (opened && capture.sent) {
+      showEnquiryStatus(
+        form,
+        reference,
+        `Enquiry ${escapeHtml(reference)} is ready and WhatsApp opened with the details. Please send the prepared message. ${escapeHtml(captureNote)}`,
+        capture.confirmed ? "success" : "warning"
+      );
+    } else if (opened) {
+      showEnquiryStatus(
+        form,
+        reference,
+        `WhatsApp opened with enquiry ${escapeHtml(reference)}, but the lead tracker could not be reached. Please send the WhatsApp message, or use phone or email below.`,
+        "warning"
+      );
+    } else {
+      showEnquiryStatus(
+        form,
+        reference,
+        `Enquiry ${escapeHtml(reference)} is ready, but WhatsApp did not open. ${escapeHtml(captureNote)} Use WhatsApp, phone or email below to send the details.`,
+        "warning"
+      );
+    }
+
+    showEnquiryFallback(form, { whatsappUrl: url, mailtoUrl });
+    if (opened || capture.sent) startEnquiryCooldown();
+    setFormBusy(form, false);
     mhTrack("click_whatsapp", {
       enquiry_type: title,
       form_id: form.id,
       contact_method: "whatsapp_form"
     });
-    window.open(url, "_blank", "noopener");
   });
 });
 
@@ -554,13 +882,19 @@ document.querySelectorAll("[data-contact-form]").forEach((form) => {
   syncContactFormMethod(form);
   methodSelect?.addEventListener("change", () => syncContactFormMethod(form));
 
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     syncContactFormMethod(form);
     if (!form.reportValidity()) return;
 
     const formData = new FormData(form);
-    if (String(formData.get("website") || "").trim()) return;
+    const guard = enquiryGuardMessage(form);
+    if (guard === "honeypot") return;
+    if (guard) {
+      showEnquiryStatus(form, "", escapeHtml(guard), "warning");
+      hideEnquiryFallback(form);
+      return;
+    }
     formData.delete("website");
 
     const method = String(formData.get("contact_method") || "WhatsApp");
@@ -568,38 +902,60 @@ document.querySelectorAll("[data-contact-form]").forEach((form) => {
     const email = String(formData.get("email") || "").trim();
     const phoneInput = form.elements.phone;
     const emailInput = form.elements.email;
+    const details = collectFormDetails(formData);
+    const validationError = validateEnquiryDetails(details, {
+      requirePhone: method === "Phone call",
+      requireEmail: method === "Email"
+    });
 
-    if (method === "Phone call") {
-      if (!isPlausiblePhone(phone)) {
-        phoneInput?.setCustomValidity("Enter a phone number MH Connect can call, including the area code.");
-        phoneInput?.reportValidity();
-        phoneInput?.setCustomValidity("");
-        return;
-      }
+    if (method === "Phone call" && !isPlausiblePhone(phone)) {
+      phoneInput?.setCustomValidity("Enter a phone number MH Connect can call, including the area code.");
+      phoneInput?.reportValidity();
+      phoneInput?.setCustomValidity("");
+      return;
     }
     if (method === "Email" && emailInput && !emailInput.checkValidity()) {
       emailInput.reportValidity();
       return;
     }
+    if (validationError) {
+      showEnquiryStatus(form, "", escapeHtml(validationError), "error");
+      hideEnquiryFallback(form);
+      return;
+    }
 
     const title = form.dataset.formTitle || "General enquiry";
     const reference = makeEnquiryReference();
-    const details = collectFormDetails(formData);
     const lines = buildEnquiryLines(title, reference, details);
-    captureEnquiryRecord({
-      reference,
-      createdAt: new Date().toISOString(),
-      enquiryType: title,
-      page: getLeadSourcePage(),
-      details: leadDetailsForSheet(details)
-    });
+    const mailtoUrl = enquiryMailto(reference, lines);
+    const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
+    const leadPayload = buildLeadPayload(form, title, reference, leadDetailsForSheet(details));
+
+    setFormBusy(form, true);
+    showEnquiryStatus(form, reference, `Preparing enquiry ${escapeHtml(reference)}…`, "pending");
+    hideEnquiryFallback(form);
 
     if (method === "Phone call") {
-      showEnquiryStatus(
-        form,
-        reference,
-        `Enquiry ${escapeHtml(reference)} is recorded. MH Connect will call you on ${escapeHtml(phone)}. If you need a faster reply, call <a href="tel:+447337323727">07337 323727</a> or <a href="https://wa.me/${WHATSAPP_NUMBER}" target="_blank" rel="noopener">WhatsApp the shop</a>.`
-      );
+      const capture = await captureEnquiryRecord(leadPayload);
+      const captureNote = leadCaptureSummary(capture);
+      if (capture.sent) {
+        showEnquiryStatus(
+          form,
+          reference,
+          `Enquiry ${escapeHtml(reference)} was sent. MH Connect will call you on ${escapeHtml(phone)}. ${escapeHtml(captureNote)}`,
+          capture.confirmed ? "success" : "warning"
+        );
+      } else {
+        showEnquiryStatus(
+          form,
+          reference,
+          `Enquiry ${escapeHtml(reference)} could not be saved. Please call, WhatsApp or email the shop and quote this reference.`,
+          "error"
+        );
+      }
+      showEnquiryFallback(form, { whatsappUrl, mailtoUrl });
+      if (capture.sent) startEnquiryCooldown();
+      setFormBusy(form, false);
       mhTrack("generate_lead", {
         enquiry_type: title,
         form_id: form.id,
@@ -609,36 +965,64 @@ document.querySelectorAll("[data-contact-form]").forEach((form) => {
     }
 
     if (method === "Email") {
-      const mailto = `mailto:info@mhconnect.uk?subject=${encodeURIComponent(`MH Connect enquiry ${reference}`)}&body=${encodeURIComponent(lines.join("\n"))}`;
+      const mailLink = document.createElement("a");
+      mailLink.href = mailtoUrl;
+      mailLink.rel = "noopener";
+      mailLink.click();
+      const capture = await captureEnquiryRecord(leadPayload);
+      const captureNote = leadCaptureSummary(capture);
       showEnquiryStatus(
         form,
         reference,
-        `Enquiry ${escapeHtml(reference)} is ready. Your email app should open with the details. If it does not, <a href="${escapeHtml(mailto)}">send the email to info@mhconnect.uk</a> or call <a href="tel:+447337323727">07337 323727</a>.`
+        `Enquiry ${escapeHtml(reference)} is ready. If your email app did not open, use the email, WhatsApp or phone options below. ${escapeHtml(captureNote)}`,
+        capture.sent ? (capture.confirmed ? "success" : "warning") : "error"
       );
+      showEnquiryFallback(form, { whatsappUrl, mailtoUrl });
+      if (capture.sent) startEnquiryCooldown();
+      setFormBusy(form, false);
       mhTrack("click_email", {
         enquiry_type: title,
         form_id: form.id,
         contact_method: "email_form"
       });
-      const mailLink = document.createElement("a");
-      mailLink.href = mailto;
-      mailLink.rel = "noopener";
-      mailLink.click();
       return;
     }
 
-    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
-    showEnquiryStatus(
-      form,
-      reference,
-      `Enquiry ${escapeHtml(reference)} is ready. WhatsApp is opening with the details. If it does not open, <a href="${escapeHtml(url)}" target="_blank" rel="noopener">continue on WhatsApp</a> or call <a href="tel:+447337323727">07337 323727</a>.`
-    );
+    const opened = openExternalHandoff(whatsappUrl);
+    const capture = await captureEnquiryRecord(leadPayload);
+    const captureNote = leadCaptureSummary(capture);
+
+    if (opened && capture.sent) {
+      showEnquiryStatus(
+        form,
+        reference,
+        `Enquiry ${escapeHtml(reference)} is ready and WhatsApp opened with the details. Please send the prepared message. ${escapeHtml(captureNote)}`,
+        capture.confirmed ? "success" : "warning"
+      );
+    } else if (opened) {
+      showEnquiryStatus(
+        form,
+        reference,
+        `WhatsApp opened with enquiry ${escapeHtml(reference)}, but the lead tracker could not be reached. Please send the WhatsApp message, or use phone or email below.`,
+        "warning"
+      );
+    } else {
+      showEnquiryStatus(
+        form,
+        reference,
+        `Enquiry ${escapeHtml(reference)} is ready, but WhatsApp did not open. ${escapeHtml(captureNote)} Use WhatsApp, phone or email below to send the details.`,
+        "warning"
+      );
+    }
+
+    showEnquiryFallback(form, { whatsappUrl, mailtoUrl });
+    if (opened || capture.sent) startEnquiryCooldown();
+    setFormBusy(form, false);
     mhTrack("click_whatsapp", {
       enquiry_type: title,
       form_id: form.id,
       contact_method: "whatsapp_form"
     });
-    window.open(url, "_blank", "noopener");
   });
 });
 
