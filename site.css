@@ -1440,9 +1440,45 @@ button.next-card {
   color: var(--ink);
 }
 
+.form-status[data-state="warning"] {
+  background: #fff6e4;
+  color: #7a4b00;
+}
+
 .form-status a {
   color: inherit;
   font-weight: 800;
+}
+
+.form-fallback {
+  margin: 12px 0 0;
+  padding: 12px 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-soft);
+}
+
+.form-fallback[hidden] {
+  display: none;
+}
+
+.form-fallback p {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.form-fallback__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.form-fallback__actions .btn {
+  min-height: 42px;
+  padding: 8px 12px;
+  font-size: 0.86rem;
 }
 
 .contact-detail-field {
