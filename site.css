@@ -141,6 +141,33 @@ h2 span {
   margin-inline: auto;
 }
 
+.holiday-hours-notice {
+  margin-top: 16px;
+  margin-bottom: 4px;
+  padding: 14px 18px;
+  border: 1px solid #e0cc96;
+  border-radius: var(--radius-sm);
+  background: var(--gold-100);
+  color: var(--navy-950);
+  box-shadow: var(--shadow-sm);
+}
+
+.holiday-hours-notice p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.holiday-hours-notice strong {
+  color: var(--navy-900);
+}
+
+.holiday-hours-notice[hidden],
+.contact-detail-field[hidden],
+[data-holiday-hours][hidden] {
+  display: none;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -1411,6 +1438,15 @@ button.next-card {
 .form-status[data-state="pending"] {
   background: var(--surface-blue);
   color: var(--ink);
+}
+
+.form-status a {
+  color: inherit;
+  font-weight: 800;
+}
+
+.contact-detail-field {
+  margin-bottom: 0;
 }
 
 .repair-mini-grid {

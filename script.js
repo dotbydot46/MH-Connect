@@ -314,6 +314,7 @@ const fieldLabels = {
   warranty_id: "Warranty reference",
   preference: "Style / colour preference",
   contact_method: "Preferred contact method",
+  email: "Email",
   message: "Message"
 };
 
@@ -323,7 +324,7 @@ function makeEnquiryReference() {
   return `MHC-${date}-${random}`;
 }
 
-function showEnquiryStatus(form, reference) {
+function showEnquiryStatus(form, reference, message, state = "success") {
   let status = form.querySelector("[data-form-status]");
   if (!status) {
     status = document.createElement("p");
@@ -333,7 +334,106 @@ function showEnquiryStatus(form, reference) {
     status.setAttribute("aria-live", "polite");
     form.querySelector('button[type="submit"]')?.insertAdjacentElement("afterend", status);
   }
-  status.textContent = `Enquiry ${reference} is ready. WhatsApp is opening with the details.`;
+  status.hidden = false;
+  status.dataset.state = state;
+  if (message) {
+    status.innerHTML = message;
+  } else {
+    status.textContent = `Enquiry ${reference} is ready. WhatsApp is opening with the details.`;
+  }
+}
+
+function isPlausiblePhone(value) {
+  const digits = String(value || "").replace(/\D/g, "");
+  return digits.length >= 10 && digits.length <= 15;
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function buildEnquiryLines(title, reference, details) {
+  const lines = [
+    "Hi MH Connect, I would like to make an enquiry.",
+    "",
+    `Reference: ${reference}`,
+    `Enquiry type: ${title}`
+  ];
+  for (const [key, value] of Object.entries(details)) {
+    lines.push(`${fieldLabels[key] || key}: ${value}`);
+  }
+  lines.push("", "Please confirm the likely price, availability and next step. I can send photos if that helps.");
+  return lines;
+}
+
+function collectFormDetails(formData) {
+  const details = {};
+  for (const [key, value] of formData.entries()) {
+    const cleaned = String(value).trim();
+    if (cleaned) details[key] = cleaned;
+  }
+  return details;
+}
+
+function leadDetailsForSheet(details) {
+  const copy = { ...details };
+  const extras = [copy.phone, copy.email].filter(Boolean);
+  if (extras.length) {
+    // The live lead sheet stores contact method, so keep the number or email visible
+    // even before the Apps Script collector is redeployed.
+    copy.contact_method = [copy.contact_method, ...extras].filter(Boolean).join(" · ");
+  }
+  return copy;
+}
+
+function syncContactFormMethod(form) {
+  const method = String(form.elements.contact_method?.value || "WhatsApp");
+  const phoneField = form.querySelector("[data-contact-detail='phone']");
+  const emailField = form.querySelector("[data-contact-detail='email']");
+  const phoneInput = form.elements.phone;
+  const emailInput = form.elements.email;
+  const intro = form.querySelector("[data-contact-intro]");
+  const submitLabel = form.querySelector("[data-contact-submit-label]");
+  const submitIcon = form.querySelector("[data-contact-submit] i[data-icon]");
+  const privacyText = form.querySelector("[data-contact-privacy-text]");
+  const wantsPhone = method === "Phone call";
+  const wantsEmail = method === "Email";
+
+  if (phoneField) phoneField.hidden = !wantsPhone;
+  if (emailField) emailField.hidden = !wantsEmail;
+  if (phoneInput) {
+    phoneInput.required = wantsPhone;
+    phoneInput.disabled = !wantsPhone;
+    if (!wantsPhone) phoneInput.value = "";
+  }
+  if (emailInput) {
+    emailInput.required = wantsEmail;
+    emailInput.disabled = !wantsEmail;
+    if (!wantsEmail) emailInput.value = "";
+  }
+
+  if (method === "Phone call") {
+    if (intro) intro.textContent = "Add your details and phone number. We create an enquiry reference and ask the shop to call you back.";
+    if (submitLabel) submitLabel.textContent = "Request a phone call";
+    if (submitIcon) submitIcon.dataset.icon = "phone";
+    if (privacyText) privacyText.innerHTML = 'Submitting creates a private MH Connect enquiry record so we can call you. <a href="privacy.html">Privacy notice</a>.';
+  } else if (method === "Email") {
+    if (intro) intro.textContent = "Add your details and email address. We create an enquiry reference and open a ready-to-send email.";
+    if (submitLabel) submitLabel.textContent = "Send by email";
+    if (submitIcon) submitIcon.dataset.icon = "mail";
+    if (privacyText) privacyText.innerHTML = 'Submitting creates a private MH Connect enquiry record and opens your email app. <a href="privacy.html">Privacy notice</a>.';
+  } else {
+    if (intro) intro.textContent = "Add the details once. We create an enquiry reference and open a ready-to-send WhatsApp message.";
+    if (submitLabel) submitLabel.textContent = "Send on WhatsApp";
+    if (submitIcon) submitIcon.dataset.icon = "whatsapp";
+    if (privacyText) privacyText.innerHTML = 'Submitting creates a private MH Connect enquiry record and opens WhatsApp. <a href="privacy.html">Privacy notice</a>.';
+  }
+
+  renderPremiumIcons();
 }
 
 function captureEnquiryRecord(payload) {
@@ -428,24 +528,8 @@ whatsappForms.forEach((form) => {
 
     const title = form.dataset.formTitle || "General enquiry";
     const reference = makeEnquiryReference();
-    const details = {};
-    const lines = [
-      "Hi MH Connect, I would like to make an enquiry.",
-      "",
-      `Reference: ${reference}`,
-      `Enquiry type: ${title}`
-    ];
-
-    for (const [key, value] of formData.entries()) {
-      const cleaned = String(value).trim();
-      if (cleaned) {
-        details[key] = cleaned;
-        lines.push(`${fieldLabels[key] || key}: ${cleaned}`);
-      }
-    }
-
-    lines.push("", "Please confirm the likely price, availability and next step. I can send photos if that helps.");
-
+    const details = collectFormDetails(formData);
+    const lines = buildEnquiryLines(title, reference, details);
     const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
     captureEnquiryRecord({
       reference,
@@ -456,6 +540,99 @@ whatsappForms.forEach((form) => {
     });
     showEnquiryStatus(form, reference);
     // A prepared WhatsApp message is a contact handoff, not a confirmed lead.
+    mhTrack("click_whatsapp", {
+      enquiry_type: title,
+      form_id: form.id,
+      contact_method: "whatsapp_form"
+    });
+    window.open(url, "_blank", "noopener");
+  });
+});
+
+document.querySelectorAll("[data-contact-form]").forEach((form) => {
+  const methodSelect = form.elements.contact_method;
+  syncContactFormMethod(form);
+  methodSelect?.addEventListener("change", () => syncContactFormMethod(form));
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    syncContactFormMethod(form);
+    if (!form.reportValidity()) return;
+
+    const formData = new FormData(form);
+    if (String(formData.get("website") || "").trim()) return;
+    formData.delete("website");
+
+    const method = String(formData.get("contact_method") || "WhatsApp");
+    const phone = String(formData.get("phone") || "").trim();
+    const email = String(formData.get("email") || "").trim();
+    const phoneInput = form.elements.phone;
+    const emailInput = form.elements.email;
+
+    if (method === "Phone call") {
+      if (!isPlausiblePhone(phone)) {
+        phoneInput?.setCustomValidity("Enter a phone number MH Connect can call, including the area code.");
+        phoneInput?.reportValidity();
+        phoneInput?.setCustomValidity("");
+        return;
+      }
+    }
+    if (method === "Email" && emailInput && !emailInput.checkValidity()) {
+      emailInput.reportValidity();
+      return;
+    }
+
+    const title = form.dataset.formTitle || "General enquiry";
+    const reference = makeEnquiryReference();
+    const details = collectFormDetails(formData);
+    const lines = buildEnquiryLines(title, reference, details);
+    captureEnquiryRecord({
+      reference,
+      createdAt: new Date().toISOString(),
+      enquiryType: title,
+      page: getLeadSourcePage(),
+      details: leadDetailsForSheet(details)
+    });
+
+    if (method === "Phone call") {
+      showEnquiryStatus(
+        form,
+        reference,
+        `Enquiry ${escapeHtml(reference)} is recorded. MH Connect will call you on ${escapeHtml(phone)}. If you need a faster reply, call <a href="tel:+447337323727">07337 323727</a> or <a href="https://wa.me/${WHATSAPP_NUMBER}" target="_blank" rel="noopener">WhatsApp the shop</a>.`
+      );
+      mhTrack("generate_lead", {
+        enquiry_type: title,
+        form_id: form.id,
+        contact_method: "phone_form"
+      });
+      return;
+    }
+
+    if (method === "Email") {
+      const mailto = `mailto:info@mhconnect.uk?subject=${encodeURIComponent(`MH Connect enquiry ${reference}`)}&body=${encodeURIComponent(lines.join("\n"))}`;
+      showEnquiryStatus(
+        form,
+        reference,
+        `Enquiry ${escapeHtml(reference)} is ready. Your email app should open with the details. If it does not, <a href="${escapeHtml(mailto)}">send the email to info@mhconnect.uk</a> or call <a href="tel:+447337323727">07337 323727</a>.`
+      );
+      mhTrack("click_email", {
+        enquiry_type: title,
+        form_id: form.id,
+        contact_method: "email_form"
+      });
+      const mailLink = document.createElement("a");
+      mailLink.href = mailto;
+      mailLink.rel = "noopener";
+      mailLink.click();
+      return;
+    }
+
+    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
+    showEnquiryStatus(
+      form,
+      reference,
+      `Enquiry ${escapeHtml(reference)} is ready. WhatsApp is opening with the details. If it does not open, <a href="${escapeHtml(url)}" target="_blank" rel="noopener">continue on WhatsApp</a> or call <a href="tel:+447337323727">07337 323727</a>.`
+    );
     mhTrack("click_whatsapp", {
       enquiry_type: title,
       form_id: form.id,
