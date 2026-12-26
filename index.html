@@ -21,7 +21,7 @@
   <link rel="icon" href="assets/photos/mh-connect-logo-160.png" />
   <link rel="apple-touch-icon" href="assets/photos/mh-connect-logo-160.png" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="site.css?v=20261226-shop-premium" />
+  <link rel="stylesheet" href="site.css?v=20261226-premium-3d-2" />
   <link rel="canonical" href="https://mhconnect.uk/" />
   <meta property="og:url" content="https://mhconnect.uk/" />
   <script type="application/ld+json">
@@ -281,7 +281,7 @@
 }
 </script>
 </head>
-<body class="page-home" data-automation-ready="mh-connect-home">
+<body class="page-premium page-home" data-automation-ready="mh-connect-home">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header" data-header>
     <div class="top-bar" aria-label="Shop information">
@@ -337,13 +337,41 @@
           </div>
         </div>
 
-        <figure class="home-integrated-visual modern-hero-visual reveal delay-1">
-          <img src="assets/photos/shop-front.webp" alt="MH Connect shop front at 59 Lower Addiscombe Road, Croydon" width="1448" height="1086" fetchpriority="high" />
-          <figcaption class="hero-location-card">
-            <i data-icon="pin"></i>
-            <span><strong>MH Connect</strong>59 Lower Addiscombe Road<br />Croydon CR0 6PQ</span>
-          </figcaption>
-        </figure>
+        <div class="hero-showcase reveal delay-1" data-hero-stage role="img" aria-label="MH Connect showcase for repairs, accessories, printing and watches">
+          <div class="hero-showcase__glow" aria-hidden="true"></div>
+          <div class="hero-showcase__stage" aria-hidden="true">
+            <svg class="hero-phone" viewBox="0 0 280 420" focusable="false">
+              <defs>
+                <linearGradient id="phone-body" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#2c333d"/>
+                  <stop offset="0.5" stop-color="#12161c"/>
+                  <stop offset="1" stop-color="#090b0e"/>
+                </linearGradient>
+                <linearGradient id="phone-gold" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#f0d48a"/>
+                  <stop offset="0.5" stop-color="#c6a15b"/>
+                  <stop offset="1" stop-color="#8a6a24"/>
+                </linearGradient>
+                <linearGradient id="phone-screen" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#1b2430"/>
+                  <stop offset="1" stop-color="#0d1218"/>
+                </linearGradient>
+              </defs>
+              <rect x="38" y="18" width="204" height="384" rx="36" fill="url(#phone-body)" stroke="url(#phone-gold)" stroke-width="4"/>
+              <rect x="54" y="42" width="172" height="336" rx="24" fill="url(#phone-screen)"/>
+              <rect x="112" y="28" width="56" height="8" rx="4" fill="#0b0d10"/>
+              <circle cx="140" cy="196" r="46" fill="none" stroke="url(#phone-gold)" stroke-width="3"/>
+              <text x="140" y="206" text-anchor="middle" fill="#ddb86a" font-family="Georgia, serif" font-size="28" font-weight="700">MH</text>
+              <path d="M78 86h124" stroke="#ddb86a" stroke-opacity="0.35" stroke-width="2"/>
+              <path d="M92 318h96" stroke="#ddb86a" stroke-opacity="0.28" stroke-width="2"/>
+            </svg>
+            <div class="hero-badge hero-badge--repairs"><i data-icon="tools"></i><span>Repairs</span></div>
+            <div class="hero-badge hero-badge--accessories"><i data-icon="shield"></i><span>Accessories</span></div>
+            <div class="hero-badge hero-badge--printing"><i data-icon="print"></i><span>Printing</span></div>
+            <div class="hero-badge hero-badge--watches"><i data-icon="watch"></i><span>Watches</span></div>
+          </div>
+          <p class="hero-showcase__caption">Repairs, accessories, printing and watch care in one local shop.</p>
+        </div>
       </div>
     </section>
 
@@ -454,13 +482,14 @@
     </section>
 
     <section class="section visit-section" aria-labelledby="visit-title">
-      <div class="container visit-panel visit-panel-no-photo">
-        <aside class="visit-address-card reveal" aria-label="MH Connect address">
-          <span class="visit-address-number">59</span>
-          <p>Lower Addiscombe Road</p>
-          <strong>Croydon CR0 6PQ</strong>
-          <span><i data-icon="store"></i> Walk-ins welcome</span>
-        </aside>
+      <div class="container visit-panel">
+        <figure class="visit-shopfront reveal">
+          <img src="assets/photos/shop-front.webp" alt="MH Connect shop front at 59 Lower Addiscombe Road, Croydon" width="1448" height="1086" loading="lazy" />
+          <figcaption class="visit-shopfront__badge">
+            <strong>59 Lower Addiscombe Road</strong>
+            <span>Croydon CR0 6PQ · Walk-ins welcome</span>
+          </figcaption>
+        </figure>
         <div class="visit-copy reveal delay-1">
           <p class="eyebrow">Visit MH Connect</p>
           <h2 id="visit-title">Your local shop on <span>Lower Addiscombe Road.</span></h2>
@@ -538,6 +567,6 @@
     </div>
   </footer>
   <a class="floating-wa" href="https://wa.me/447337323727?text=Hi%20MH%20Connect%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noopener" aria-label="WhatsApp MH Connect"><i data-icon="whatsapp"></i>WhatsApp</a>
-  <script type="module" src="script.js?v=20261226-shop-premium"></script>
+  <script type="module" src="script.js?v=20261226-premium-3d-2"></script>
 </body>
 </html>

@@ -462,6 +462,7 @@ i[data-icon] svg {
 }
 
 .btn-gold {
+  position: relative;
   background: var(--gold-500);
   color: var(--navy-950);
   box-shadow: 0 12px 26px rgba(198, 161, 91, 0.28);
@@ -522,10 +523,10 @@ i[data-icon] svg {
 .page-hero {
   position: relative;
   overflow: hidden;
-  padding: clamp(62px, 7vw, 96px) 0;
+  padding: clamp(42px, 5vw, 72px) 0;
   background:
-    radial-gradient(circle at 88% 10%, rgba(201, 155, 66, 0.13), transparent 26%),
-    linear-gradient(145deg, #f7f9fc 0%, #edf4fc 100%);
+    radial-gradient(circle at 82% 18%, rgba(198, 161, 91, 0.18), transparent 28%),
+    linear-gradient(160deg, #10141a 0%, #0b0d10 58%, #16120c 100%);
 }
 
 .page-hero::after {
@@ -534,10 +535,49 @@ i[data-icon] svg {
   bottom: -220px;
   width: 440px;
   height: 440px;
-  border: 1px solid rgba(33, 102, 209, 0.12);
+  border: 1px solid rgba(198, 161, 91, 0.16);
   border-radius: 50%;
   content: "";
   pointer-events: none;
+}
+
+.page-hero .eyebrow,
+.page-hero h1,
+.page-hero .hero-title-sub,
+.page-hero .privacy-updated {
+  color: #f7f1e6;
+}
+
+.page-hero h1 span {
+  color: var(--gold-400);
+}
+
+.page-hero .hero-text,
+.page-hero .error-panel > p:not(.eyebrow) {
+  color: #c9c1b3;
+}
+
+.page-hero .btn-outline {
+  border-color: rgba(247, 241, 230, 0.28);
+  background: transparent;
+  color: #f7f1e6;
+}
+
+.page-hero .btn-outline:hover {
+  border-color: var(--gold-400);
+  background: rgba(198, 161, 91, 0.12);
+  color: #ffffff;
+}
+
+.page-hero .home-trust-row > span,
+.page-hero .repair-trust-strip > span,
+.page-hero .accessory-trust-strip > span,
+.page-hero .printing-trust-strip > span,
+.page-hero .watch-trust-strip > span,
+.page-hero .contact-trust-strip > span {
+  border-color: rgba(198, 161, 91, 0.28);
+  background: rgba(255, 255, 255, 0.05);
+  color: #efe6d6;
 }
 
 .page-hero-grid {
@@ -861,13 +901,45 @@ button.next-card {
 .review-step-card > i,
 .warranty-period-card > i,
 .note-card > i {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 22px;
+  padding: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: #8a6a24;
+}
+
+i.icon-3d {
   width: 48px;
   height: 48px;
-  margin-bottom: 22px;
-  padding: 12px;
-  border-radius: 14px;
-  background: var(--gold-100);
-  color: #8a6a24;
+  flex: 0 0 auto;
+}
+
+i.icon-3d svg {
+  width: 100%;
+  height: 100%;
+}
+
+.home-trust-row i.icon-3d,
+.repair-trust-strip i.icon-3d,
+.accessory-trust-strip i.icon-3d,
+.printing-trust-strip i.icon-3d,
+.watch-trust-strip i.icon-3d,
+.contact-trust-strip i.icon-3d,
+.hero-service-list i.icon-3d,
+.check-list i.icon-3d,
+.visit-details i.icon-3d,
+.btn i.icon-3d,
+.signal-strip i.icon-3d,
+.hero-badge i.icon-3d {
+  width: 28px;
+  height: 28px;
+}
+
+.hero-service-list i.icon-3d {
+  width: 36px;
+  height: 36px;
 }
 
 .next-card h3 {
@@ -3019,6 +3091,10 @@ body.show-floating .floating-wa {
   color: #c9c1b3;
 }
 
+.page-home .page-hero-home h1 {
+  font-size: clamp(2.35rem, 4vw, 3.55rem);
+}
+
 .page-home .page-hero-home .btn-outline {
   border-color: rgba(247, 241, 230, 0.28);
   background: transparent;
@@ -3136,13 +3212,157 @@ body.show-floating .floating-wa {
   font-family: Fraunces, Georgia, serif;
 }
 
+.hero-showcase {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  position: relative;
+  width: min(100%, 520px);
+  margin: 0 auto;
+  perspective: 1100px;
+}
+
+.hero-showcase__glow {
+  position: absolute;
+  inset: 12% 8% 18%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(198, 161, 91, 0.28), transparent 68%);
+  filter: blur(18px);
+  animation: hero-glow 5.5s ease-in-out infinite;
+}
+
+.hero-showcase__stage {
+  position: relative;
+  min-height: 430px;
+  transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transform-style: preserve-3d;
+  transition: transform 180ms ease;
+  animation: hero-float 6s ease-in-out infinite;
+}
+
+.hero-phone {
+  display: block;
+  width: min(100%, 250px);
+  margin: 18px auto 0;
+  filter: drop-shadow(0 28px 40px rgba(0, 0, 0, 0.45));
+}
+
+.hero-badge {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px 8px 8px;
+  border: 1px solid rgba(198, 161, 91, 0.35);
+  border-radius: 999px;
+  background: rgba(16, 20, 26, 0.92);
+  color: #f7f1e6;
+  font-size: 0.82rem;
+  font-weight: 750;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+}
+
+.hero-badge i {
+  width: 28px;
+  height: 28px;
+}
+
+.hero-badge--repairs { top: 28px; left: 0; }
+.hero-badge--accessories { top: 118px; right: 0; }
+.hero-badge--printing { bottom: 92px; left: 8px; }
+.hero-badge--watches { right: 10px; bottom: 48px; }
+
+.hero-showcase__caption {
+  margin: 8px 0 0;
+  color: #c9c1b3;
+  font-size: 0.92rem;
+  text-align: center;
+}
+
+.visit-shopfront {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid rgba(198, 161, 91, 0.42);
+  border-radius: 22px;
+  background: #12161c;
+  box-shadow: 0 22px 50px rgba(11, 13, 16, 0.18);
+}
+
+.visit-shopfront img {
+  width: 100%;
+  height: 320px;
+  object-fit: cover;
+  object-position: center 38%;
+}
+
+.visit-shopfront__badge {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border-top: 1px solid rgba(198, 161, 91, 0.35);
+  background: #12161c;
+  color: #efe6d6;
+}
+
+.visit-shopfront__badge strong {
+  color: #ffffff;
+}
+
+.btn-gold,
+.next-card,
+.home-service-card {
+  overflow: hidden;
+}
+
+.btn-gold::after,
+.next-card::after,
+.home-service-card::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.28) 48%, transparent 72%);
+  content: "";
+  transform: translateX(-130%);
+  pointer-events: none;
+}
+
+.next-card,
+.home-service-card {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  transform: perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+}
+
+.next-card:hover,
+.home-service-card:hover {
+  transform: perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translateY(-6px);
+}
+
+.btn-gold:hover::after,
+.next-card:hover::after,
+.home-service-card:hover::after {
+  transform: translateX(130%);
+  transition: transform 700ms ease;
+}
+
+@keyframes hero-float {
+  0%, 100% { transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translateY(0); }
+  50% { transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translateY(-10px); }
+}
+
+@keyframes hero-glow {
+  0%, 100% { opacity: 0.7; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+
 @media (max-width: 820px) {
-  .page-home .home-integrated-visual > img {
-    aspect-ratio: 4 / 3.2;
+  .hero-showcase__stage {
+    min-height: 360px;
   }
 
-  .page-home .hero-location-card {
-    background: rgba(16, 20, 26, 0.94);
+  .hero-badge--repairs { left: 4px; }
+  .hero-badge--accessories { right: 4px; }
+  .visit-shopfront img {
+    height: 240px;
   }
 }
 
@@ -3156,11 +3376,20 @@ body.show-floating .floating-wa {
   *::after {
     scroll-behavior: auto;
     transition-duration: 0.01ms;
+    animation: none !important;
   }
 
   .has-reveal .reveal,
   .has-reveal .reveal.is-visible {
     opacity: 1;
+    transform: none;
+  }
+
+  .hero-showcase__stage,
+  .next-card,
+  .home-service-card,
+  .next-card:hover,
+  .home-service-card:hover {
     transform: none;
   }
 }

@@ -26,9 +26,9 @@ Live site: https://mhconnect.uk/
 
 ## Visual policy
 
-The public site uses only two approved real photographs: the MH Connect storefront and shop interior. All other service explanation uses text and one consistent line-icon system. Generated product or service scenes are not used.
+The public site uses only two approved real photographs: the MH Connect storefront and shop interior. The homepage hero uses a custom in-repo 3D showcase built from SVG and CSS. Service explanation otherwise uses text and the shared 3D-style icon system.
 
-The visual theme follows the shop front: black, gold and navy, with self-hosted Manrope and Fraunces fonts. The homepage is the first page using the fuller shop-premium layout.
+The visual theme follows the shop front: black, gold and navy, with self-hosted Manrope and Fraunces fonts. The shop-premium layout is applied across the public pages.
 
 All public pages share `site.css`; page-specific override stylesheets are not used. GitHub Pages serves the root HTML files on `main` directly. Vite is used for local preview and build checks only.
 

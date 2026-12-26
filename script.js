@@ -48,11 +48,39 @@ const iconPaths = {
 };
 
 function renderPremiumIcons() {
-  document.querySelectorAll('i[data-icon]').forEach((icon) => {
+  document.querySelectorAll('i[data-icon]').forEach((icon, index) => {
     const name = icon.dataset.icon;
     const path = iconPaths[name] || iconPaths.sparkle;
+    const compact = Boolean(icon.closest(".top-bar, .nav-links, .site-footer, .floating-wa, .socials"));
     icon.setAttribute('aria-hidden', 'true');
-    icon.innerHTML = `<svg viewBox="0 0 24 24" focusable="false" role="img"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${path}</g></svg>`;
+    if (compact) {
+      icon.innerHTML = `<svg viewBox="0 0 24 24" focusable="false" role="img"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${path}</g></svg>`;
+      return;
+    }
+    const uid = `mh3d-${name}-${index}`;
+    icon.classList.add("icon-3d");
+    icon.innerHTML = `<svg viewBox="0 0 64 64" focusable="false" role="img">
+      <defs>
+        <linearGradient id="${uid}-tile" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#2a313c"/>
+          <stop offset="0.55" stop-color="#14181f"/>
+          <stop offset="1" stop-color="#0b0d10"/>
+        </linearGradient>
+        <linearGradient id="${uid}-gold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#f0d48a"/>
+          <stop offset="0.45" stop-color="#c6a15b"/>
+          <stop offset="1" stop-color="#8a6a24"/>
+        </linearGradient>
+        <filter id="${uid}-shadow" x="-20%" y="-20%" width="140%" height="150%">
+          <feDropShadow dx="0" dy="3" stdDeviation="2.2" flood-color="#000" flood-opacity="0.35"/>
+        </filter>
+      </defs>
+      <rect x="4" y="5" width="56" height="56" rx="16" fill="#07090c" opacity="0.35"/>
+      <rect x="3" y="3" width="56" height="56" rx="16" fill="url(#${uid}-tile)" filter="url(#${uid}-shadow)"/>
+      <rect x="4.5" y="4.5" width="53" height="53" rx="14.5" fill="none" stroke="url(#${uid}-gold)" stroke-width="1.6"/>
+      <ellipse cx="22" cy="16" rx="14" ry="6" fill="#ffffff" opacity="0.12"/>
+      <g transform="translate(20 20)" fill="none" stroke="url(#${uid}-gold)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${path}</g>
+    </svg>`;
   });
 }
 renderPremiumIcons();
@@ -1071,12 +1099,35 @@ if ("IntersectionObserver" in window) {
         revealObserver.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.12 });
+  }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
 
   revealItems.forEach((item) => revealObserver.observe(item));
 } else {
   revealItems.forEach((item) => item.classList.add("is-visible"));
 }
+
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const finePointer = window.matchMedia("(pointer: fine)");
+
+function bindTilt(element, intensity = 10) {
+  if (!element || reduceMotion.matches || !finePointer.matches) return;
+  element.addEventListener("pointermove", (event) => {
+    const rect = element.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width;
+    const y = (event.clientY - rect.top) / rect.height;
+    const rotateY = (x - 0.5) * intensity;
+    const rotateX = (0.5 - y) * intensity;
+    element.style.setProperty("--tilt-x", `${rotateX.toFixed(2)}deg`);
+    element.style.setProperty("--tilt-y", `${rotateY.toFixed(2)}deg`);
+  });
+  element.addEventListener("pointerleave", () => {
+    element.style.setProperty("--tilt-x", "0deg");
+    element.style.setProperty("--tilt-y", "0deg");
+  });
+}
+
+bindTilt(document.querySelector("[data-hero-stage]"), 12);
+document.querySelectorAll(".next-card, .home-service-card, .repair-select").forEach((card) => bindTilt(card, 7));
 
 
 // MH Connect launch-ready utilities: contact tracking, open status and lazy map.

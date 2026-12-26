@@ -234,6 +234,11 @@ function syncHtml(fileName, page) {
     throw new Error(`${fileName}: shared footer not found`);
   }
 
+  html = html.replace(/<body([^>]*)>/, (match, attrs) => {
+    if (/\bpage-premium\b/.test(attrs)) return match;
+    if (/class="/.test(attrs)) return `<body${attrs.replace(/class="/, 'class="page-premium ')}>`;
+    return `<body class="page-premium"${attrs}>`;
+  });
   html = html.replace(/<header class="site-header"[\s\S]*?<\/header>/, header);
   html = html.replace(/<aside class="holiday-hours-notice[\s\S]*?<\/aside>/, holidayNotice);
   html = html.replace(/<footer class="site-footer"[\s\S]*?<\/footer>/, footerPartial);
