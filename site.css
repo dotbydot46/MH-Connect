@@ -2865,7 +2865,12 @@ body.show-floating .floating-wa {
   }
 
   .page-hero:not(.page-hero-home) {
-    padding: 20px 0 32px;
+    padding: 16px 0 28px;
+  }
+
+  .page-hero:not(.page-hero-home) .hero-local-proof {
+    margin-bottom: 0;
+    font-size: 0.92rem;
   }
 
   .hero-cta-primary .btn {
@@ -2998,16 +3003,36 @@ body.show-floating .floating-wa {
   }
 
   .analytics-consent {
-    right: 16px;
-    bottom: 84px;
-    width: calc(100% - 32px);
+    right: 12px;
+    bottom: 12px;
+    width: calc(100% - 24px);
     grid-template-columns: 1fr;
-    gap: 16px;
-    padding: 19px;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .analytics-consent__copy .eyebrow {
+    display: none;
+  }
+
+  .analytics-consent__copy h2 {
+    margin-bottom: 4px;
+    font-size: 1.02rem;
+  }
+
+  .analytics-consent__copy p:last-child {
+    font-size: 0.8rem;
+    line-height: 1.35;
   }
 
   .analytics-consent__actions {
     min-width: 0;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .analytics-consent__actions a {
+    grid-column: 1 / -1;
   }
 }
 
