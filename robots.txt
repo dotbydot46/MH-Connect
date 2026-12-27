@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /staff/
+Disallow: /print-order.html
+Disallow: /supabase/
 
 Sitemap: https://mhconnect.uk/sitemap.xml

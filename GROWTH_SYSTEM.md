@@ -45,6 +45,7 @@ The website is designed around one simple loop:
 ### Opening check — 10 minutes
 
 - Check new WhatsApp and email enquiries.
+- Open `mhconnect.uk/staff/` and print any paid online print orders. Mark each one ready so the customer is emailed.
 - Copy each real repair enquiry into the MH Connect Organizer.
 - Reply with the price, part option, estimated time, warranty and deposit requirement.
 - Update any job waiting for a part or ready for collection.
@@ -88,7 +89,7 @@ The website is designed around one simple loop:
 - Quotes accepted
 - Repair jobs completed
 - Average repair value and gross margin
-- Printing jobs and average order value
+- Printing jobs and average order value, including paid online print orders
 - Passport and ID photo enquiries and completed visits
 - Accessories sold with a repair
 - Review requests sent and new Google reviews received

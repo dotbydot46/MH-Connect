@@ -46,7 +46,7 @@ Repair enquiries go to n8n, not the Google Sheet. The website now sends `referen
 - Keep the Sheet private and use two-step verification on the Google account.
 - Never add Google credentials, customer exports or private Sheet URLs to the public repository.
 - Store only the details needed to answer and manage an enquiry.
-- Do not send document files through the lead endpoint; printing files should continue through the agreed email or WhatsApp route.
+- Do not send document files through the lead endpoint. Paid online print orders use the separate Supabase Print & Collect system in `PRINT_COLLECT_SETUP.md`; other printing files continue through the agreed email or WhatsApp route.
 - Delete enquiries when they are no longer required for service, accounting, warranty or legal records.
 - Test the flow after any form or Sheet-column change.
 

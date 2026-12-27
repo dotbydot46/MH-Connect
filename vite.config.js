@@ -13,6 +13,8 @@ export default defineConfig({
         repairs: resolve(root, "phone-repairs.html"),
         accessories: resolve(root, "accessories.html"),
         printing: resolve(root, "printing.html"),
+        printOrder: resolve(root, "print-order.html"),
+        staff: resolve(root, "staff/index.html"),
         watches: resolve(root, "watches-jewellery.html"),
         contact: resolve(root, "contact.html"),
         warranty: resolve(root, "warranty.html"),

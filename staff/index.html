@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Print Orders | MH Connect Staff</title>
+  <meta name="theme-color" content="#071426" />
+  <link rel="icon" href="../assets/photos/mh-connect-logo-160.png" />
+  <link rel="stylesheet" href="../site.css?v=20261227-sunday-closed" />
+</head>
+<body class="page-premium staff-page">
+  <header class="staff-header">
+    <div class="container staff-header__inner">
+      <a class="brand brand-premium" href="../" aria-label="MH Connect website">
+        <span class="brand-mark" aria-hidden="true"><img src="../assets/photos/mh-connect-logo-160.png" alt="" width="160" height="160" /></span>
+        <span class="brand-copy"><strong>MH Connect</strong><small>Print &amp; Collect orders</small></span>
+      </a>
+      <div class="staff-header__user" data-staff-user hidden>
+        <span data-staff-email></span>
+        <button type="button" class="btn btn-outline" data-staff-signout>Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="staff-main">
+    <section class="container staff-login" data-staff-login hidden>
+      <form class="enquiry-panel" data-staff-login-form>
+        <h1>Staff sign in</h1>
+        <p>Use the staff account created for MH Connect in Supabase.</p>
+        <label for="staff-email">Email<input id="staff-email" type="email" name="email" autocomplete="username" required></label>
+        <label for="staff-password">Password<input id="staff-password" type="password" name="password" autocomplete="current-password" required></label>
+        <button class="btn btn-gold full" type="submit">Sign in</button>
+        <p class="form-status" data-staff-login-status role="status" hidden></p>
+      </form>
+    </section>
+
+    <section class="container staff-app" data-staff-app hidden>
+      <div class="staff-toolbar">
+        <div class="staff-tabs" role="tablist" aria-label="Order lists">
+          <button type="button" role="tab" data-scope="active" aria-selected="true">To do</button>
+          <button type="button" role="tab" data-scope="awaiting" aria-selected="false">Awaiting payment</button>
+          <button type="button" role="tab" data-scope="finished" aria-selected="false">Finished</button>
+        </div>
+        <div class="staff-toolbar__right">
+          <label class="staff-search" for="staff-search"><span class="sr-only">Search orders</span><input id="staff-search" type="search" placeholder="Search reference, name or phone" data-staff-search></label>
+          <button type="button" class="btn btn-outline" data-staff-refresh>Refresh</button>
+        </div>
+      </div>
+      <p class="staff-summary" data-staff-summary aria-live="polite"></p>
+      <p class="form-status" data-staff-message role="status" hidden></p>
+      <div class="staff-list" data-staff-list></div>
+    </section>
+
+    <section class="container staff-login" data-staff-disabled hidden>
+      <div class="enquiry-panel">
+        <h1>Online ordering is not set up yet</h1>
+        <p>Add the Supabase project URL and publishable key to <code>print-config.js</code>. See <code>PRINT_COLLECT_SETUP.md</code>.</p>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="staff.js?v=20261227-print-collect"></script>
+</body>
+</html>

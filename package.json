@@ -6,7 +6,9 @@
     "dev": "vite --host 0.0.0.0",
     "sync": "node scripts/sync-site.mjs",
     "check": "node scripts/sync-site.mjs --check && node scripts/check-site.mjs",
-    "build": "npm run check && vite build"
+    "build": "npm run check && vite build",
+    "test:functions": "deno test --node-modules-dir=none --allow-net --allow-env supabase/functions/tests/",
+    "print:dev": "deno run --node-modules-dir=none --allow-net --allow-read --allow-env supabase/dev/server.ts"
   },
   "devDependencies": {
     "vite": "^7.1.7"

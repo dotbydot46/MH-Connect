@@ -130,6 +130,12 @@ for (const fileName of unused) {
   }
 }
 
+const pricingCopies = ["print-pricing.js", "supabase/functions/_shared/print-pricing.js"];
+const [sitePricing, serverPricing] = pricingCopies.map((fileName) => readFileSync(resolve(root, fileName), "utf8"));
+if (sitePricing !== serverPricing) {
+  fail(`${pricingCopies[1]} must be an exact copy of ${pricingCopies[0]} so the website and server charge the same price`);
+}
+
 if (errors) {
   console.error(`Site check failed with ${errors} issue(s).`);
   process.exit(1);
