@@ -116,6 +116,7 @@ To build it by hand instead:
 2. **Switch** on `{{ $json.body.event }}`:
    - `print_order_paid`: one email to `info@mhconnect.uk` (subject `New paid print order {{ $json.body.reference }}`) with the customer, job and `staffUrl`. A second email to `{{ $json.body.customer.email }}` confirms the payment.
    - `print_order_ready`: an email to `{{ $json.body.customer.email }}` saying the order is ready, with the shop address and opening hours from `{{ $json.body.shop }}`.
+   - Send these as plain-text emails. Names, notes and file names come from customers and must not be rendered as HTML.
 3. Activate the workflow.
 
 The payload looks like this:
