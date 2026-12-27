@@ -11,7 +11,7 @@ The website is designed around one simple loop:
    - Correct address, phone number, email and opening hours across the website and structured business data.
    - Dedicated service pages for repairs, accessories, printing, watches and jewellery.
    - Passport and ID photos sit inside the Printing page so customers have one clear place for document and photo services.
-   - Official hours: Monday–Saturday 9:00 AM–7:30 PM; Sunday 10:00 AM–6:00 PM.
+   - Official hours: Monday–Saturday 9:00 AM–7:30 PM; closed on Sunday.
 
 2. **Structured enquiries**
    - Every website form creates a reference in the format `MHC-YYYYMMDD-XXXXXX`, including repair enquiries sent through n8n.

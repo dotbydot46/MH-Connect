@@ -1205,8 +1205,9 @@ const mhLondonClock = new Intl.DateTimeFormat("en-GB", {
 function mhHoursAt(date) {
   const p = Object.fromEntries(mhLondonClock.formatToParts(date).map(part => [part.type, part.value]));
   const key = `${p.year}-${p.month}-${p.day}`;
-  const shortHours = MH_HOLIDAY_DATES.has(key) || p.weekday === "Sun";
-  return { key, minutes: Number(p.hour) * 60 + Number(p.minute), closed: MH_CLOSED_DATES.has(key), open: shortHours ? 600 : 540, close: shortHours ? 1080 : 1170 };
+  const shortHours = MH_HOLIDAY_DATES.has(key);
+  const closed = MH_CLOSED_DATES.has(key) || p.weekday === "Sun";
+  return { key, minutes: Number(p.hour) * 60 + Number(p.minute), closed, open: shortHours ? 600 : 540, close: shortHours ? 1080 : 1170 };
 }
 
 function updateOpenStatus(now = new Date()) {
