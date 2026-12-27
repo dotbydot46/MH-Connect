@@ -146,6 +146,9 @@ export interface PrintDeps {
 const CHECKOUT_REUSE_MS = 25 * 60 * 1000;
 const MAX_CHECKOUT_ATTEMPTS = 6;
 const HOUR_MS = 60 * 60 * 1000;
+// Supabase signed upload URLs stay valid for 2 hours. Until they expire a file can be
+// uploaded again, so an order is not marked clean before then and the hourly job sweeps it again.
+const UPLOAD_URL_LIFETIME_MS = 3 * HOUR_MS;
 
 const STATUS_LABELS: Record<OrderStatus, string> = {
   uploading: "Waiting for your files",
@@ -311,6 +314,7 @@ async function deleteOrderFiles(deps: PrintDeps, order: OrderRow): Promise<Order
   if (order.files_deleted_at) return order;
   const paths = order.files.map((file) => file.path);
   if (paths.length) await deps.files.remove(paths);
+  if (deps.now().getTime() - Date.parse(order.created_at) < UPLOAD_URL_LIFETIME_MS) return order;
   return (await deps.store.update(order.id, { files_deleted_at: iso(deps.now()) })) ?? order;
 }
 

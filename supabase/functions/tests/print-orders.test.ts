@@ -107,7 +107,8 @@ Deno.test("quote counts real pages on the server and starts a SumUp checkout", a
 });
 
 Deno.test("quote rejects a file whose content is not what it claims and deletes the upload", async () => {
-  const env = createMemoryDeps();
+  let clock = new Date("2026-12-28T10:00:00Z");
+  const env = createMemoryDeps({ now: () => clock });
   const created = await createAndUpload(env);
   const row = [...env.orders.values()][0];
   env.blobs.set(row.files[0].path, new TextEncoder().encode("<html>not a pdf</html>"));
@@ -116,6 +117,17 @@ Deno.test("quote rejects a file whose content is not what it claims and deletes 
   assertMatch(body.error, /not a PDF, JPG or PNG/);
   assertEquals(env.orders.get(row.id)!.status, "cancelled");
   assertEquals(env.blobs.size, 0);
+
+  // The signed upload URL is still valid, so a re-upload must still be swept later.
+  assertEquals(env.orders.get(row.id)!.files_deleted_at, null);
+  env.blobs.set(row.files[0].path, PNG);
+  clock = new Date("2026-12-30T11:00:00Z");
+  await handleMaintenance(
+    new Request(`${BASE}/print-maintenance`, { method: "POST", headers: { "x-cron-secret": "dev-cron-secret" } }),
+    env.deps
+  );
+  assertEquals(env.blobs.size, 0);
+  assert(env.orders.get(row.id)!.files_deleted_at);
 });
 
 Deno.test("wrong token cannot read or quote an order", async () => {
