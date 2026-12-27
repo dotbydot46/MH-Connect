@@ -22,7 +22,7 @@
   <link rel="icon" href="assets/photos/mh-connect-logo-160.png" />
   <link rel="apple-touch-icon" href="assets/photos/mh-connect-logo-160.png" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="site.css?v=20261226-premium-3d-2" />
+  <link rel="stylesheet" href="site.css?v=20261227-premium-conversion" />
   <link rel="canonical" href="https://mhconnect.uk/warranty.html" />
   <script type="application/ld+json">
 {
@@ -50,7 +50,10 @@
       "areaServed": [
         "Croydon",
         "Addiscombe",
-        "East Croydon"
+        "Lower Addiscombe",
+        "East Croydon",
+        "Wallington",
+        "South London"
       ],
       "openingHoursSpecification": [
         {
@@ -199,7 +202,10 @@
       "areaServed": [
         "Croydon",
         "Addiscombe",
-        "East Croydon"
+        "Lower Addiscombe",
+        "East Croydon",
+        "Wallington",
+        "South London"
       ]
     },
     {
@@ -222,7 +228,10 @@
       "areaServed": [
         "Croydon",
         "Addiscombe",
-        "East Croydon"
+        "Lower Addiscombe",
+        "East Croydon",
+        "Wallington",
+        "South London"
       ]
     },
     {
@@ -244,7 +253,10 @@
       "areaServed": [
         "Croydon",
         "Addiscombe",
-        "East Croydon"
+        "Lower Addiscombe",
+        "East Croydon",
+        "Wallington",
+        "South London"
       ]
     },
     {
@@ -267,7 +279,10 @@
       "areaServed": [
         "Croydon",
         "Addiscombe",
-        "East Croydon"
+        "Lower Addiscombe",
+        "East Croydon",
+        "Wallington",
+        "South London"
       ]
     }
   ]
@@ -388,13 +403,13 @@
             <div><b>3</b><span><strong>Inspection decides cover</strong><small>We explain the result calmly and clearly after checking the item.</small></span></div>
           </div>
         </div>
-        <form class="enquiry-panel reveal delay-1" data-whatsapp-form data-form-title="Warranty and aftercare check">
+        <form class="enquiry-panel reveal delay-1" id="warranty-form" data-whatsapp-form data-form-title="Warranty and aftercare check">
           <h3>Warranty Check Request</h3>
           <p>This opens WhatsApp with a unique website enquiry reference.</p>
-          <label>Your Name*<input type="text" name="name" autocomplete="name" required /></label>
-          <label>Warranty Reference*<input type="text" name="warranty_id" placeholder="e.g. MHC-SCR-2026-0001" required /></label>
-          <label>Device or Item*<input type="text" name="device" placeholder="e.g. iPhone 13 screen" required /></label>
-          <label>What needs checking?*<textarea name="message" rows="5" placeholder="Explain the fault, when it started, and whether there is any physical or liquid damage." required></textarea></label>
+          <label for="warranty-name">Your Name*<input id="warranty-name" type="text" name="name" autocomplete="name" required /></label>
+          <label for="warranty-id">Warranty Reference*<input id="warranty-id" type="text" name="warranty_id" placeholder="e.g. MHC-SCR-2026-0001" required /></label>
+          <label for="warranty-device">Device or Item*<input id="warranty-device" type="text" name="device" placeholder="e.g. iPhone 13 screen" required /></label>
+          <label for="warranty-message">What needs checking?*<textarea id="warranty-message" name="message" rows="4" placeholder="Explain the fault, when it started, and whether there is any physical or liquid damage." required></textarea></label>
           <input class="hp-field" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
           <button class="btn btn-gold full" type="submit"><i data-icon="whatsapp"></i>Send Warranty Request</button>
           <small><i data-icon="lock"></i>Submitting creates a private MH Connect enquiry record and opens WhatsApp. <a href="privacy.html">Privacy notice</a>.</small>
@@ -470,6 +485,6 @@
     </div>
   </footer>
   <a class="floating-wa" href="https://wa.me/447337323727?text=Hi%20MH%20Connect%2C%20I%20need%20help%20with%20warranty%20or%20aftercare." target="_blank" rel="noopener" aria-label="WhatsApp MH Connect"><i data-icon="whatsapp"></i>Warranty help</a>
-  <script type="module" src="script.js?v=20261226-premium-3d-2"></script>
+  <script type="module" src="script.js?v=20261227-premium-conversion"></script>
 </body>
 </html>

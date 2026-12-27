@@ -33,6 +33,7 @@ The website is designed around one simple loop:
 5. **Consent-aware measurement**
    - Google Analytics 4 uses measurement ID `G-GKG8YE4YRN` only after a visitor allows analytics.
    - The website measures WhatsApp, phone, email, directions, form-generated leads and review clicks without sending form content, contact details or enquiry references to Analytics.
+   - After analytics consent, the first interaction with an enquiry form sends `form_start`. A genuine form submission then sends `generate_lead` for repair, WhatsApp, phone-callback and email contact paths. Direct WhatsApp, phone and email link clicks still send their own click events.
    - Advertising signals are disabled, and visitors can change their analytics choice from the website footer.
 
 6. **Truth and compliance rules**
