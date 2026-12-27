@@ -111,6 +111,18 @@ for (const fileName of htmlFiles) {
   }
 }
 
+const requiredFonts = [
+  "assets/fonts/manrope-400.woff2",
+  "assets/fonts/manrope-600.woff2",
+  "assets/fonts/manrope-700.woff2",
+  "assets/fonts/manrope-800.woff2",
+  "assets/fonts/fraunces-600.woff2",
+  "assets/fonts/fraunces-700.woff2"
+];
+for (const fileName of requiredFonts) {
+  if (!existsSync(resolve(root, fileName))) fail(`Missing font file ${fileName}`);
+}
+
 const unused = ["assets/photos/mh-emblem.png", "assets/photos/mh-emblem-160.png"];
 for (const fileName of unused) {
   if (existsSync(resolve(root, fileName))) {
