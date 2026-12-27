@@ -54,15 +54,13 @@ npx supabase functions deploy
 
 `db push` creates the `print_orders` and `print_staff` tables and the private `print-uploads` bucket. `functions deploy` deploys `print-order`, `print-staff`, `sumup-webhook` and `print-maintenance` with the settings in `supabase/config.toml`.
 
-4. Set the secrets. Generate two long random values for the notify and cron secrets, for example with `openssl rand -hex 24`:
+4. Edge Functions → Secrets: add these. Make up a long random value for `PRINT_NOTIFY_SECRET` and use the same value in n8n.
 
-```sh
-npx supabase secrets set \
-  SUMUP_API_KEY=sup_sk_... \
-  SUMUP_MERCHANT_CODE=M... \
-  PRINT_NOTIFY_WEBHOOK_URL=https://mhconnect.app.n8n.cloud/webhook/print-orders \
-  PRINT_NOTIFY_SECRET=<random-1> \
-  PRINT_CRON_SECRET=<random-2>
+```
+SUMUP_API_KEY=sup_sk_...
+SUMUP_MERCHANT_CODE=M...
+PRINT_NOTIFY_WEBHOOK_URL=https://mhconnect.app.n8n.cloud/webhook/print-orders
+PRINT_NOTIFY_SECRET=<random>
 ```
 
 Optional settings with their defaults: `PRINT_SITE_URL=https://mhconnect.uk`, `PRINT_ALLOWED_ORIGINS=https://mhconnect.uk,https://www.mhconnect.uk`, `PRINT_FILE_RETENTION_DAYS=14`, `PRINT_FINISHED_FILE_GRACE_HOURS=48`, `PRINT_UNPAID_EXPIRY_HOURS=24`, `PRINT_MAX_NEW_ORDERS_PER_10_MIN=40`. If you change the retention values, update the terms on `printing.html` and the privacy notice too.
@@ -81,11 +79,9 @@ Remove access with `delete from public.print_staff where user_id = (select id fr
 
 ### 4. Hourly clean-up
 
-Integrations → enable **Cron** and **pg_net**. Then in the SQL Editor:
+`db push` enables Cron and pg_net and stores a random `print_cron_secret` in Vault; `print-maintenance` checks the `x-cron-secret` header against it. Then in the SQL Editor:
 
 ```sql
-select vault.create_secret('<random-2>', 'print_cron_secret');
-
 select cron.schedule(
   'print-maintenance-hourly',
   '15 * * * *',

@@ -2,7 +2,7 @@ project_id = "mh-connect"
 
 # Each function checks its own caller: customers use an order token, SumUp
 # webhooks are re-verified with the SumUp API, staff send a Supabase Auth
-# session, and maintenance needs PRINT_CRON_SECRET.
+# session, and maintenance needs the print_cron_secret stored in Vault.
 [functions.print-order]
 verify_jwt = false
 
