@@ -74,7 +74,7 @@ export function quotePrintJob({ filePages, colour, sides, copies }) {
       lines.push({ label: `${fullSheets} double-sided sheet${fullSheets === 1 ? "" : "s"}`, quantity: fullSheets, unitPence: prices.double });
     }
     if (oneSidedSheets) {
-      lines.push({ label: `${oneSidedSheets} single-sided last page${oneSidedSheets === 1 ? "" : "s"}`, quantity: oneSidedSheets, unitPence: singleRate });
+      lines.push({ label: `${oneSidedSheets} single-sided page${oneSidedSheets === 1 ? "" : "s"}`, quantity: oneSidedSheets, unitPence: singleRate });
     }
   }
 

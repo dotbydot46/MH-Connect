@@ -24,6 +24,7 @@ const PAGES = {
   "phone-repairs.html": { active: "repairs" },
   "accessories.html": { active: "accessories" },
   "printing.html": { active: "printing" },
+  "print-order.html": { active: "printing" },
   "watches-jewellery.html": { active: "watches" },
   "contact.html": { active: "contact" },
   "warranty.html": {

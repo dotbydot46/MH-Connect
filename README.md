@@ -52,3 +52,5 @@ npm run build
 ## Operations and automation
 
 See `GROWTH_SYSTEM.md` for the customer and staff workflow. See `AUTOMATION_SETUP.md` for the optional private Google Sheet lead connection. The website works without that connection; WhatsApp remains the primary customer channel.
+
+Online Print & Collect (upload, SumUp payment, staff dashboard at `/staff/`) runs on Supabase Edge Functions in `supabase/`. It stays hidden until `print-config.js` is filled in. See `PRINT_COLLECT_SETUP.md` for setup, and run `npm run test:functions` (requires Deno) after changing it.
