@@ -1,0 +1,125 @@
+{
+  "name": "MH Connect print orders",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "print-orders",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "5d0a4f6e-1b51-4d0b-9a63-0c1f6f0b7a01",
+      "name": "Print order event",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 200],
+      "webhookId": "7b1f8d0e-5c2a-4b8e-9f43-2d6a1c9e8b10"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.event }}",
+                    "rightValue": "print_order_paid",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "paid"
+            },
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.event }}",
+                    "rightValue": "print_order_ready",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ready"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5d0a4f6e-1b51-4d0b-9a63-0c1f6f0b7a02",
+      "name": "Event type",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [240, 200]
+    },
+    {
+      "parameters": {
+        "fromEmail": "MH Connect <info@mhconnect.uk>",
+        "toEmail": "info@mhconnect.uk",
+        "subject": "=New paid print order {{ $('Print order event').item.json.body.reference }} – {{ $('Print order event').item.json.body.order.amount }}",
+        "emailFormat": "html",
+        "html": "=<p><strong>New paid print order {{ $('Print order event').item.json.body.reference }}</strong></p>\n<p>{{ $('Print order event').item.json.body.customer.name }} · {{ $('Print order event').item.json.body.customer.phone }} · {{ $('Print order event').item.json.body.customer.email }}</p>\n<p>{{ $('Print order event').item.json.body.order.colour }}, {{ $('Print order event').item.json.body.order.sides }}, {{ $('Print order event').item.json.body.order.copies }} copies, {{ $('Print order event').item.json.body.order.printedSides }} printed pages – paid {{ $('Print order event').item.json.body.order.amount }}</p>\n<p>Files: {{ $('Print order event').item.json.body.order.files.map(f => f.name + ' (' + f.pages + ' p)').join(', ') }}</p>\n<p>Collect: {{ $('Print order event').item.json.body.order.collectionPreference }}<br>Notes: {{ $('Print order event').item.json.body.order.notes || 'none' }}</p>\n<p><a href=\"{{ $('Print order event').item.json.body.staffUrl }}\">Open the staff dashboard</a></p>",
+        "options": {}
+      },
+      "id": "5d0a4f6e-1b51-4d0b-9a63-0c1f6f0b7a03",
+      "name": "Email shop – new paid order",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [500, 80]
+    },
+    {
+      "parameters": {
+        "fromEmail": "MH Connect <info@mhconnect.uk>",
+        "toEmail": "={{ $('Print order event').item.json.body.customer.email }}",
+        "subject": "=Payment received – print order {{ $('Print order event').item.json.body.reference }}",
+        "emailFormat": "html",
+        "html": "=<p>Hi {{ $('Print order event').item.json.body.customer.name }},</p>\n<p>Thank you, we have received your payment of <strong>{{ $('Print order event').item.json.body.order.amount }}</strong> for print order <strong>{{ $('Print order event').item.json.body.reference }}</strong>.</p>\n<p>We will check your files, print them and email you as soon as the order is ready to collect.</p>\n<p>Order: {{ $('Print order event').item.json.body.order.colour }}, {{ $('Print order event').item.json.body.order.sides }}, {{ $('Print order event').item.json.body.order.copies }} copies, {{ $('Print order event').item.json.body.order.printedSides }} printed A4 pages.</p>\n<p>Questions? Call or WhatsApp {{ $('Print order event').item.json.body.shop.phone }} and quote your order reference.</p>\n<p>MH Connect<br>{{ $('Print order event').item.json.body.shop.address }}</p>",
+        "options": {}
+      },
+      "id": "5d0a4f6e-1b51-4d0b-9a63-0c1f6f0b7a04",
+      "name": "Email customer – payment received",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [760, 80]
+    },
+    {
+      "parameters": {
+        "fromEmail": "MH Connect <info@mhconnect.uk>",
+        "toEmail": "={{ $('Print order event').item.json.body.customer.email }}",
+        "subject": "=Your print order {{ $('Print order event').item.json.body.reference }} is ready to collect",
+        "emailFormat": "html",
+        "html": "=<p>Hi {{ $('Print order event').item.json.body.customer.name }},</p>\n<p>Good news – your print order <strong>{{ $('Print order event').item.json.body.reference }}</strong> is ready to collect.</p>\n<p><strong>MH Connect</strong><br>{{ $('Print order event').item.json.body.shop.address }}<br>{{ $('Print order event').item.json.body.shop.hours }}</p>\n<p>Please show your order reference at the counter.</p>\n<p>Questions? Call or WhatsApp {{ $('Print order event').item.json.body.shop.phone }}.</p>",
+        "options": {}
+      },
+      "id": "5d0a4f6e-1b51-4d0b-9a63-0c1f6f0b7a05",
+      "name": "Email customer – ready to collect",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [500, 320]
+    }
+  ],
+  "connections": {
+    "Print order event": {
+      "main": [[{ "node": "Event type", "type": "main", "index": 0 }]]
+    },
+    "Event type": {
+      "main": [
+        [{ "node": "Email shop – new paid order", "type": "main", "index": 0 }],
+        [{ "node": "Email customer – ready to collect", "type": "main", "index": 0 }]
+      ]
+    },
+    "Email shop – new paid order": {
+      "main": [[{ "node": "Email customer – payment received", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}

@@ -104,14 +104,19 @@ select cron.schedule(
 
 ### 5. n8n emails
 
-Create a workflow named **MH Connect print orders**:
+Import `n8n/print-orders-workflow.json` (Workflows → Import from File). Then:
 
-1. **Webhook** node: method `POST`, path `print-orders`, respond **When last node finishes**. The production URL becomes `PRINT_NOTIFY_WEBHOOK_URL`.
-2. **IF** node: continue only when `{{ $json.headers["x-mhc-notify-secret"] }}` equals your `PRINT_NOTIFY_SECRET`. Otherwise use **Stop and Error** so the call fails.
-3. **Switch** on `{{ $json.body.event }}`:
+1. In **Print order event**, create a **Header Auth** credential with name `X-MHC-Notify-Secret` and value `PRINT_NOTIFY_SECRET`.
+2. In each of the three email nodes, choose the SMTP credential for `info@mhconnect.uk`. For Gmail or Google Workspace, use an app password. If your provider needs a different sender address, change **From** too.
+3. Activate the workflow. Its production URL, `https://mhconnect.app.n8n.cloud/webhook/print-orders`, is `PRINT_NOTIFY_WEBHOOK_URL`.
+
+To build it by hand instead:
+
+1. **Webhook** node: method `POST`, path `print-orders`, Header Auth on `X-MHC-Notify-Secret`, respond **When last node finishes**.
+2. **Switch** on `{{ $json.body.event }}`:
    - `print_order_paid`: one email to `info@mhconnect.uk` (subject `New paid print order {{ $json.body.reference }}`) with the customer, job and `staffUrl`. A second email to `{{ $json.body.customer.email }}` confirms the payment.
    - `print_order_ready`: an email to `{{ $json.body.customer.email }}` saying the order is ready, with the shop address and opening hours from `{{ $json.body.shop }}`.
-4. Activate the workflow.
+3. Activate the workflow.
 
 The payload looks like this:
 
