@@ -26,7 +26,6 @@ export function createMemoryDeps(options: { baseUrl?: string; config?: Partial<P
       siteUrl: baseUrl,
       webhookUrl: `${baseUrl}/functions/v1/sumup-webhook`,
       allowedOrigins: ["*"],
-      cronSecret: "dev-cron-secret",
       retentionDays: 14,
       finishedFileGraceHours: 48,
       unpaidExpiryHours: 24,
@@ -142,6 +141,9 @@ export function createMemoryDeps(options: { baseUrl?: string; config?: Partial<P
     auth: {
       async getStaff(token) {
         return token === "dev-staff-token" ? { id: "staff-1", email: "staff@mhconnect.uk" } : null;
+      },
+      async isCronSecret(secret) {
+        return secret === "dev-cron-secret";
       }
     }
   };

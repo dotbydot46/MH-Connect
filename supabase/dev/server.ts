@@ -129,7 +129,7 @@ Deno.serve({ port }, async (req) => {
     const bytes = env.blobs.get(key);
     if (!bytes) return new Response("Not found", { status: 404 });
     const type = key.endsWith(".pdf") ? "application/pdf" : key.endsWith(".png") ? "image/png" : "image/jpeg";
-    return new Response(bytes, { headers: { "Content-Type": type, "Content-Disposition": "inline" } });
+    return new Response(bytes as BodyInit, { headers: { "Content-Type": type, "Content-Disposition": "inline" } });
   }
 
   const pay = path.match(/^\/dev\/sumup\/pay\/([\w-]+)$/);

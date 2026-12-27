@@ -26,7 +26,6 @@ export function printConfigFromEnv(): PrintConfig {
       .split(",")
       .map((value) => value.trim())
       .filter(Boolean),
-    cronSecret: env("PRINT_CRON_SECRET"),
     retentionDays: Number(env("PRINT_FILE_RETENTION_DAYS", "14")),
     finishedFileGraceHours: Number(env("PRINT_FINISHED_FILE_GRACE_HOURS", "48")),
     unpaidExpiryHours: Number(env("PRINT_UNPAID_EXPIRY_HOURS", "24")),
@@ -117,6 +116,11 @@ export function createSupabaseDeps(): PrintDeps {
       if (error || !data.user) return null;
       const { data: staff } = await db.from("print_staff").select("user_id").eq("user_id", data.user.id).maybeSingle();
       return staff ? { id: data.user.id, email: data.user.email ?? "" } : null;
+    },
+    async isCronSecret(secret) {
+      const { data, error } = await db.rpc("print_cron_secret_valid", { candidate: secret });
+      if (error) throw error;
+      return data === true;
     }
   };
 

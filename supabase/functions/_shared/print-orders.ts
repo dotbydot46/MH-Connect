@@ -120,13 +120,13 @@ export interface FileStore {
 
 export interface StaffAuth {
   getStaff(token: string): Promise<{ id: string; email: string } | null>;
+  isCronSecret(secret: string): Promise<boolean>;
 }
 
 export interface PrintConfig {
   siteUrl: string;
   webhookUrl: string;
   allowedOrigins: string[];
-  cronSecret: string;
   retentionDays: number;
   finishedFileGraceHours: number;
   unpaidExpiryHours: number;
@@ -799,8 +799,8 @@ export async function runMaintenance(deps: PrintDeps) {
 
 export async function handleMaintenance(req: Request, deps: PrintDeps): Promise<Response> {
   const secret = req.headers.get("x-cron-secret") ?? "";
-  if (!deps.config.cronSecret || secret !== deps.config.cronSecret) return json({ error: "Unauthorised." }, 401);
   try {
+    if (!secret || !(await deps.auth.isCronSecret(secret))) return json({ error: "Unauthorised." }, 401);
     return json(await runMaintenance(deps), 200);
   } catch (error) {
     console.error("Print maintenance failed", error);
