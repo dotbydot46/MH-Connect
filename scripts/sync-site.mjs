@@ -56,7 +56,6 @@ const IMAGE_META = {
 };
 
 const headerTemplate = read("partials/header.html").trimEnd();
-const holidayNotice = read("partials/holiday-notice.html").trimEnd();
 const footerPartial = read("partials/footer.html").trimEnd();
 const assetVersion = read("partials/asset-version.txt").trim();
 
@@ -227,9 +226,6 @@ function syncHtml(fileName, page) {
   if (!/<header class="site-header"[\s\S]*?<\/header>/.test(html)) {
     throw new Error(`${fileName}: shared header not found`);
   }
-  if (!/<aside class="holiday-hours-notice[\s\S]*?<\/aside>/.test(html)) {
-    throw new Error(`${fileName}: holiday notice not found`);
-  }
   if (!/<footer class="site-footer"[\s\S]*?<\/footer>/.test(html)) {
     throw new Error(`${fileName}: shared footer not found`);
   }
@@ -240,7 +236,6 @@ function syncHtml(fileName, page) {
     return `<body class="page-premium"${attrs}>`;
   });
   html = html.replace(/<header class="site-header"[\s\S]*?<\/header>/, header);
-  html = html.replace(/<aside class="holiday-hours-notice[\s\S]*?<\/aside>/, holidayNotice);
   html = html.replace(/<footer class="site-footer"[\s\S]*?<\/footer>/, footerPartial);
   html = html.replace(/site\.css\?v=[^"]+/g, `site.css?v=${assetVersion}`);
   html = html.replace(/script\.js\?v=[^"]+/g, `script.js?v=${assetVersion}`);
