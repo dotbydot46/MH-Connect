@@ -1,4 +1,4 @@
-import { products, models, repairPrices, privateApi } from './shop-data.mjs';
+import { products as templates, models, repairPrices as defaults, privateApi, publicAuthKey } from './shop-data.mjs?v=ops1';
 import { money, availability, repairEstimate, printChoices, printEstimate, validPrint } from './shop-logic.mjs';
 
 const $ = selector => document.querySelector(selector);
@@ -7,6 +7,38 @@ const whatsapp = lines => {
   const message = ['Hi MH Connect,', ...lines].join('\n');
   window.location.assign('https://wa.me/447337323727?text=' + encodeURIComponent(message));
 };
+
+const connected=Boolean(privateApi && publicAuthKey);
+let products=templates, repairPrices=defaults;
+const request=(kind,data,submission)=>privateRequest('/request',JSON.stringify({kind,...data,submission}),{'Content-Type':'application/json'});
+const validNumber=s=>/^\+?[0-9 ()-]{10,22}$/.test(s)&&/^\d{10,15}$/.test(s.replace(/\D/g,''));
+const report=(el,message)=>{
+  el.textContent=message;
+  el.focus({preventScroll:true});
+  el.scrollIntoView({block:'nearest'});
+};
+const saveError=e=>e.status===409?'Price or stock changed. Refresh and review the items before requesting collection.':
+  e.status===400?'Please check the details, including your contact number.':
+  'We couldn’t confirm this request. Call us on 07337 323727 before trying again.';
+let reloadProducts=()=>{},reloadRepair=()=>{},refreshSequence=0;
+async function syncPrices(){
+  if(!connected)return;
+  const current=++refreshSequence;
+  try{
+    const {items,rates}=await privateRequest('/catalogue','{}',{'Content-Type':'application/json'});
+    if(current!==refreshSequence)return;
+    if(!Array.isArray(items)||!Array.isArray(rates))throw Error();
+    products=templates.flatMap(t=>{
+      const matches=items.filter(x=>x.art===t.art);
+      return matches.length?matches:[t];
+    });
+    repairPrices=rates;
+  }catch{
+    if(current!==refreshSequence)return;
+    products=templates;repairPrices=defaults;
+  }
+  reloadProducts();reloadRepair();
+}
 
 function setupRepair(form) {
   const { brand, model, otherModel, visit } = form.elements;
@@ -35,6 +67,8 @@ function setupRepair(form) {
   form.addEventListener('change', refresh);
   form.addEventListener('input', refresh);
   form.addEventListener('reset', () => queueMicrotask(() => { refreshModels(); refresh(); }));
+  reloadRepair=refresh;
+  if(connected) form.recordBooking=(details,reference,visit)=>request('booking',{...details,reference,visit},crypto.randomUUID());
   refreshModels();
   refresh();
 }
@@ -55,12 +89,46 @@ function setupBag() {
   const bag = $('.bag-dialog');
   const count = $('[data-count]');
   const checkout = $('[data-checkout]');
+  const order=$('#reserve'), message=$('[data-order-message]');
+  const phone=order.elements.phone;
+  let submission,pending=false;
+  function changed() {
+    submission=null;
+    message.textContent='';
+  }
+  phone.oninput=changed;
+  bag.onclose=()=>{phone.value='';message.textContent='';};
+  bag.addEventListener('cancel',e=>{if(pending)e.preventDefault();});
+  window.addEventListener('pagehide',()=>{phone.value='';});
+  order.onsubmit=async e=>{
+    e.preventDefault();
+    if(!connected||pending||!lines.length)return;
+    if(!validNumber(phone.value.trim()))return report(message,'Please enter a valid contact number.');
+    const controls=[...bag.querySelectorAll('button,input')];
+    controls.forEach(c=>c.disabled=true);
+    pending=true;
+    submission??=crypto.randomUUID();
+    try{
+      const items=lines.map(({item,qty,note})=>({id:item.id,art:item.art,name:item.name,price:item.price,qty,note}));
+      const result=await request('collection',{lines:items,phone:phone.value.trim()},submission);
+      if(!/^[a-f0-9]{16}$/.test(result.reference))throw Error();
+      lines.length=0;
+      order.reset();changed();drawBag();
+      report(message,'Request received · '+result.reference.toUpperCase()+'. Keep this reference. We’ll call to confirm stock and collection.');
+    }catch(err){report(message,saveError(err));}
+    finally{controls.forEach(c=>c.disabled=false);pending=false;}
+  };
   function drawBag() {
     const n = lines.reduce((sum,line) => sum + line.qty,0);
     count.textContent = n;
     count.hidden = !n;
     $('.bag-toggle').setAttribute('aria-label', 'Open collection bag, ' + n + ' items');
     checkout.hidden = !n;
+    order.hidden=!n||!connected;
+    if(connected) {
+      checkout.textContent='Ask on WhatsApp instead';
+      checkout.classList.add('secondary');
+    }
     const list = $('.bag-lines');
     list.replaceChildren();
     for (const line of lines) {
@@ -70,6 +138,7 @@ function setupBag() {
       row.querySelector('strong').textContent = line.qty + ' × ' + line.item.name;
       row.querySelector('p').textContent = line.note;
       row.querySelector('button').onclick = () => {
+        changed();
         lines.splice(lines.indexOf(line),1);
         drawBag();
       };
@@ -92,7 +161,8 @@ function setupBag() {
   return {
     open,
     add(item,qty,note) {
-      const existing = lines.filter(line => line.item === item);
+      changed();
+      const existing = lines.filter(line => (line.item.id||line.item.art)===(item.id||item.art));
       if (existing.reduce((sum,line) => sum + line.qty,qty) > (item.stock ?? 20)) {
         return 'There are already some in your bag. Reduce the quantity or remove them first.';
       }
@@ -174,17 +244,20 @@ function setupProducts() {
     button.onclick = () => { category = name; draw(); };
     filters.append(button);
   }
+  reloadProducts=draw;
   search.oninput = draw;
   draw();
 }
 
 async function privateRequest(path, body, headers) {
   const response = await fetch(privateApi + path, {
-    method: 'POST', body, headers, cache: 'no-store', credentials: 'omit', redirect: 'error',
-    referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(30000)
+    method:'POST', body, headers, cache:'no-store', credentials:'omit', redirect:'error',
+    referrerPolicy:'no-referrer', signal:AbortSignal.timeout(path === '/print' ? 60000 : 12000)
   });
-  if (!response.ok) throw new Error('Request failed');
-  return response.json();
+  let result;
+  try { result = await response.json(); } catch { result = {}; }
+  if (!response.ok) throw Object.assign(new Error('Request failed'), {status:response.status, pages:result.pages});
+  return result;
 }
 
 function setupPrint(form) {
@@ -193,16 +266,18 @@ function setupPrint(form) {
     for (const option of choices) fields[name].add(new Option(option, option));
   }
   const status = form.querySelector('[role=status]');
-  const submit = form.querySelector('button');
+  const submit = form.querySelector('[data-upload-submit]');
   const upload = $('#pdf-options');
+  const offline = $('[data-settings-only]');
   if (privateApi) {
     upload.hidden = upload.disabled = false;
     $('[data-print-manual]').hidden = true;
+    offline.hidden = $('[data-settings-note]').hidden = false;
     submit.textContent = 'Upload PDF & request printing';
   }
   function job() {
     const { size, colour, sides, finish } = values(form);
-    return { size, colour, sides, finish, pages: fields.pages.valueAsNumber, copies: fields.copies.valueAsNumber };
+    return { size, colour, sides, finish, pages:fields.pages.valueAsNumber, copies:fields.copies.valueAsNumber };
   }
   function update() {
     const request = job();
@@ -210,39 +285,72 @@ function setupPrint(form) {
     $('[data-print-total]').textContent = !validPrint(request) ? 'Enter whole numbers from 1 to 500.'
       : price == null ? 'Price by request · Ask us to check this job.' : 'Estimated total · ' + money(price);
   }
-  form.oninput = update;
+  function notify(text,state='error') {
+    status.dataset.state = state;
+    status.textContent = text;
+    status.focus({preventScroll:true});
+    status.scrollIntoView({block:'nearest'});
+  }
+  function settingsOnly() {
+    const request = job();
+    if (!validPrint(request)) {
+      fields.pages.reportValidity();
+      fields.copies.reportValidity();
+      return;
+    }
+    whatsapp(['Please quote for printing and collection.', request.pages + ' pages × ' + request.copies + ' copies',
+      request.size, request.colour, request.sides, request.finish]);
+  }
+  offline.onclick = settingsOnly;
+  let submission;
+  form.oninput = () => { submission = null; status.textContent = ''; update(); };
+  window.addEventListener('pagehide', () => {
+    fields.pdf.value = fields.phone.value = '';
+    submission = null;
+  });
   update();
   form.onsubmit = async event => {
     event.preventDefault();
     const request = job();
     if (!validPrint(request) || submit.disabled) return;
-    if (!privateApi) {
-      whatsapp(['Please quote for printing and collection.', request.pages + ' pages × ' + request.copies + ' copies',
-        request.size, request.colour, request.sides, request.finish]);
-      return;
-    }
+    if (!privateApi) return settingsOnly();
     const file = fields.pdf.files[0];
-    if (!file || file.size > 10000000 || !(await file.slice(0,5).text()).startsWith('%PDF-')) {
-      status.textContent = 'Select a PDF of up to 10 MB.';
-      return;
+    if (!file || !file.size || file.size > 10000000 || !/\.pdf$/i.test(file.name)) {
+      return notify('Select a PDF of up to 10 MB.');
     }
-    if (!/^\+?[0-9 ()-]+$/.test(fields.phone.value) || !/^\d{10,15}$/.test(fields.phone.value.replace(/\D/g,''))) {
-      status.textContent = 'Check your collection phone number.';
-      return;
+    const phone = fields.phone.value.trim();
+    if (!/^\+?[0-9 ()-]+$/.test(phone) || !/^\d{10,15}$/.test(phone.replace(/\D/g,''))) {
+      return notify('Check your collection phone number.');
     }
-    if (submit.disabled) return;
-    submit.disabled = true;
-    status.textContent = 'Uploading your PDF…';
+    submit.disabled = offline.disabled = true;
+    const inputs = [...form.querySelectorAll('input,select')];
+    for (const input of inputs) input.disabled = true;
+    notify('Uploading your PDF…','pending');
     try {
-      const body = new Blob([JSON.stringify({...request, phone: fields.phone.value}), '\n', file]);
-      const result = await privateRequest('/print', body, {'Content-Type': 'application/octet-stream'});
+      if (!(await file.slice(0,5).text()).startsWith('%PDF-')) return notify('Please choose a PDF document.');
+      submission ??= crypto.randomUUID();
+      const body = new Blob([JSON.stringify({...request,phone,submission}), '\n', file]);
+      const result = await privateRequest('/print',body,{'Content-Type':'application/octet-stream'});
       if (!/^[a-f0-9]{16}$/.test(result.reference)) throw new Error();
-      status.textContent = 'Request received · ' + result.reference + '. Wait for price and collection confirmation.';
+      submission = null;
       form.reset();
+      notify('Print request received · ' + result.reference.toUpperCase() +
+        '. Keep this reference. Wait for us to confirm the price and collection time before travelling.','success');
+    } catch (error) {
+      if (error.status === 422 && Number.isSafeInteger(error.pages)) {
+        notify('We counted ' + error.pages + ' pages. Change the page count to review your price, then upload again.');
+      } else if ([400,413,415,422].includes(error.status)) {
+        notify('Use a standard PDF up to 10 MB without a password, forms, scripts or attached files. Try saving a flat PDF first.');
+      } else if ([429,503].includes(error.status)) {
+        notify('Online printing is busy. Try later or ask on WhatsApp without attaching your document.');
+      } else {
+        notify('We couldn’t confirm your upload. Call 07337 323727 before sending another request.');
+      }
+    } finally {
+      for (const input of inputs) input.disabled = false;
+      submit.disabled = offline.disabled = false;
       update();
-    } catch {
-      status.textContent = 'We couldn’t confirm your upload. Call 07337 323727 before retrying.';
-    } finally { submit.disabled = false; }
+    }
   };
 }
 
@@ -250,45 +358,66 @@ function setupTracking(form) {
   if (!privateApi) return;
   form.hidden = false;
   $('[data-track-manual]').hidden = true;
-  $('[data-track-help]').textContent = 'Use the private code issued in store. If you only have an enquiry reference, call us.';
-  const result = form.querySelector('output');
-  let clearStatus;
-  let generation = 0;
+  $('[data-track-help]').textContent = 'Use the private code issued when you left your device. An enquiry reference won’t work. Call us if you need help.';
+  const output = form.querySelector('output');
+  const code = form.elements.code;
+  const submit = form.querySelector('[type=submit]');
+  const live = $('[data-live-check]');
+  const last = $('[data-last-checked]');
+  const stages = ['Device received','Waiting for parts','Being repaired','Ready for collection','Collected'];
+  let token, timer, expiry, generation = 0;
   function clear() {
     generation++;
-    result.textContent = '';
-    result.hidden = true;
+    clearTimeout(timer);
+    clearTimeout(expiry);
+    output.textContent = last.textContent = token = '';
+    output.hidden = live.hidden = true;
+    submit.disabled = code.disabled = false;
+    submit.hidden = code.closest('label').hidden = false;
     showRepairStage();
   }
+  function hide() { form.reset(); }
   form.onreset = clear;
-  const button = form.querySelector('button');
-  form.oninput = clear;
-  form.onsubmit = async event => {
-    event.preventDefault();
-    clearTimeout(clearStatus);
-    clear();
-    const request = generation;
-    const code = form.elements.code;
-    const token = code.value.toLowerCase();
-    code.value = '';
-    result.hidden = false;
-    button.disabled = code.disabled = true;
-    result.textContent = 'Checking…';
+  window.addEventListener('pagehide',hide);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) hide(); });
+  async function check(id) {
+    if (generation !== id || !token) return;
     try {
       const reply = await privateRequest('/track', token, {'Content-Type':'text/plain'});
-      if (!reply.status) throw new Error();
-      if (generation !== request) return;
-      result.textContent = reply.status;
+      if (generation !== id) return;
+      if (!stages.includes(reply.status)) throw new Error();
+      output.textContent = reply.status;
       showRepairStage(reply.status);
-    } catch {
-      if (generation !== request) return;
-      result.textContent = 'Status unavailable. Check your code or call the shop.';
-    } finally {
-      button.disabled = code.disabled = false;
-      clearStatus = setTimeout(clear, 60000);
+      live.hidden = false;
+      submit.hidden = code.closest('label').hidden = true;
+      const time = new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+      last.textContent = 'Checked at ' + time + ' · Refreshes every 30 seconds for up to 5 minutes. Switching tabs clears your result.';
+      timer = setTimeout(() => check(id),30000);
+    } catch (error) {
+      if (generation !== id) return;
+      clear();
+      output.hidden = false;
+      output.textContent = error.status === 429 ? 'Please wait a minute before checking again.' :
+        'Status unavailable. Check your private code or call the shop.';
     }
+  }
+  form.onsubmit = event => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    clear();
+    const value = code.value.replace(/[\s-]/g,'').toLowerCase();
+    output.hidden = false;
+    if (!/^[0-9a-f]{32}$/.test(value)) {
+      output.textContent = 'Enter all 32 characters from your private repair slip.';
+      return;
+    }
+    token = value;
+    code.value = '';
+    submit.disabled = code.disabled = true;
+    output.textContent = 'Checking…';
+    expiry = setTimeout(hide,300000);
+    check(generation);
   };
-  window.addEventListener('pagehide', () => { form.reset(); result.hidden = true; result.textContent = ''; });
 }
 
 function stepProgress(steps, current) {
@@ -317,7 +446,9 @@ function setupTrade(form) {
     steps.forEach((el,i) => { el.hidden = step !== i; });
     stepProgress(form.querySelectorAll('.trade-steps li'),step);
     previous.hidden = !step;
-    next.textContent = step === 2 ? 'Request valuation on WhatsApp' : 'Continue →';
+    next.textContent = step === 2 ? (connected?'Request valuation':'Request valuation on WhatsApp') : 'Continue →';
+    $('#value-contact').hidden=form.elements.phone.disabled=!connected||step!==2;
+    $('[data-value-chat]').hidden=!connected||step!==2;
     if (step === 2) {
       const list = $('.trade-review');
       list.replaceChildren();
@@ -335,16 +466,37 @@ function setupTrade(form) {
     title.tabIndex = -1;
     if (focus) title.focus();
   }
+  const status=$('[data-value-message]');
+  let submission;
+  form.oninput=()=>{submission=null;status.textContent='';};
+  const byChat=()=>{
+    const data=values(form);
+    whatsapp(['Please value my phone.',data.intent,data.model,data.storage,data.condition,data.notes]);
+  };
+  $('[data-value-chat]').onclick=byChat;
   previous.onclick = () => show(step-1);
-  form.onsubmit = event => {
+  form.onsubmit = async event => {
     event.preventDefault();
     for (const field of steps[step].querySelectorAll('select,input,textarea')) {
       if (!field.reportValidity()) return;
     }
     if (step < 2) return show(step+1);
-    const data = values(form);
-    whatsapp(['Please value my phone.', data.intent, data.model, data.storage, data.condition, data.notes]);
+    if(!connected)return byChat();
+    const data=values(form);
+    data.phone=data.phone.trim();
+    if(!validNumber(data.phone))return report(status,'Enter a phone number so we can contact you, or use WhatsApp instead.');
+    submission??=crypto.randomUUID();
+    const controls=[next,previous,form.elements.phone,$('[data-value-chat]')];
+    controls.forEach(c=>c.disabled=true);
+    try {
+      const result=await request('valuation',data,submission);
+      if(!/^[a-f0-9]{16}$/.test(result.reference))throw Error();
+      submission=null;form.reset();show(0,false);
+      report(status,'Valuation requested · '+result.reference.toUpperCase()+'. We’ll call you to discuss your phone.');
+    }catch(err){report(status,saveError(err));}
+    finally{controls.forEach(c=>c.disabled=false);form.elements.phone.disabled=step!==2;}
   };
+  window.addEventListener('pagehide',()=>{form.reset();submission=null;show(0,false);status.textContent='';});
   show(0,false);
 }
 
@@ -369,7 +521,10 @@ function setupShop() {
       heading.focus({preventScroll:true});
     }
   }
-  window.addEventListener('hashchange', showService);
+  window.addEventListener('hashchange',event=>{
+    showService(event);
+    if(['#products','#repair','#home'].includes(location.hash))syncPrices();
+  });
   setupProducts();
   setupPrint($('#print-form'));
   setupTracking($('#track-form'));
@@ -379,3 +534,5 @@ function setupShop() {
 
 setupRepair($('#repair-form'));
 if ($('.shop-content')) setupShop();
+
+syncPrices();

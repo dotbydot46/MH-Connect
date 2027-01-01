@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self' https://*.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Service desk · MH Connect</title>
+  <link rel="icon" href="../assets/photos/mh-connect-logo-160.png">
+  <link rel="stylesheet" href="./desk.css?v=ops1">
+  <script type="module" src="./desk.mjs?v=ops1"></script>
+</head>
+<body>
+  <header>
+    <a href="/" aria-label="MH Connect home"><img src="../assets/photos/mh-connect-logo-160.png" alt="" width="42" height="42"> MH <span>Connect</span></a>
+    <button id="exit" class="outline" hidden>Sign out</button>
+  </header>
+  <main>
+    <section id="entry">
+      <p class="kicker">Croydon · Staff only</p>
+      <h1>Service desk<span>.</span></h1>
+      <p>Handle requests, print jobs, repairs and stock.</p>
+      <form id="login" method="post">
+        <label>Staff email<input type="email" autocomplete="username" id="email" required></label>
+        <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+        <button type="submit" disabled>Sign in</button>
+      </form>
+      <p class="muted">Customer? <a href="../shop.html#track">Track your repair</a></p>
+    </section>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <section id="desk" hidden>
+      <div class="bar">
+        <div><p class="kicker">Croydon · Staff only</p><h1>Service desk<span>.</span></h1></div>
+        <button id="new">Check in a device</button>
+      </div>
+      <div class="bar controls">
+        <nav aria-label="Job queues">
+          <button id="leads" aria-pressed="false">Requests <b>0</b></button>
+          <button id="prints" aria-pressed="true">Print queue <b>0</b></button>
+          <button id="repairs" aria-pressed="false">Repairs <b>0</b></button>
+          <button id="prices" aria-pressed="false">Catalogue</button>
+        </nav>
+        <button id="refresh" class="outline">Refresh</button>
+      </div>
+      <p id="sync" class="muted"></p>
+      <div id="inbox" hidden>
+        <p>Contact each customer before confirming. A collection request holds stock only when you reserve it. Holds last 48 hours.</p>
+        <div id="requests"></div>
+      </div>
+      <div id="pricing" hidden>
+        <p>Customers see saved prices and available stock when they open the shop. Count all units, including those set aside for collection.</p>
+        <div class="editors">
+          <form id="product-form">
+            <h2>Stock &amp; prices</h2>
+            <label>Product type<select name="art"></select></label>
+            <label>Product name<input name="label" placeholder="Make and model" maxlength="64" required></label>
+            <label>Details<input name="detail" placeholder="Size, colour or specification" maxlength="90" required></label>
+            <div class="pair"><label>Retail price (£)<input type="number" name="price" step="0.01" min="0.01" max="10000" required></label>
+            <label>Units on hand<input type="number" name="stock" step="1" min="0" max="9999" required></label></div>
+            <button type="submit">Add product</button>
+            <button type="reset" class="outline">Clear</button>
+          </form>
+          <form id="rate-form">
+            <h2>Repair estimates</h2>
+            <div class="pair">
+            <label>Brand<select name="brand"></select></label>
+            <label>Model<select name="model"></select></label>
+            </div>
+            <label>Fault<select name="issue"></select></label>
+            <label>Repair quality<select name="preference"></select></label>
+            <label>Estimated total (£)<input type="number" name="price" step="0.01" min="0.01" max="10000" required></label>
+            <button type="submit">Save estimate</button>
+          </form>
+        </div>
+        <h2>Listed products</h2>
+        <div id="items"></div>
+        <h2>Confirmed estimates</h2>
+        <div id="rates"></div>
+      </div>
+      <div id="documents">
+        <p>Confirm the price and collection time by phone before printing. Scan files before opening them. Delete all copies after printing.</p>
+        <div id="jobs"></div>
+      </div>
+      <div id="devices" hidden>
+        <p>Match the reference to the repair slip. Customers see saved changes on their next check.</p>
+        <label>Find a repair<input id="search" type="search" autocomplete="off" placeholder="Repair reference"></label>
+        <div id="tickets"></div>
+      </div>
+    </section>
+    <dialog id="slip" aria-labelledby="slip-title">
+      <div class="paper">
+        <p class="kicker">MH Connect · Croydon</p>
+        <h2 id="slip-title">Track your repair</h2>
+        <p>Reference <strong id="ticket"></strong></p>
+        <p>Private tracking code</p>
+        <code id="private-code"></code>
+        <p>Visit <strong>mhconnect.uk/shop.html#track</strong> and enter the code above. Keep it private.</p>
+        <p>59 Lower Addiscombe Road, Croydon CR0 6PQ<br>07337 323727</p>
+      </div>
+      <div class="screen">
+        <p>Give the customer this code now. Write the reference on the internal job. You can’t recover the code after closing.</p>
+        <div class="bar"><button id="print">Print slip</button><button class="outline" id="copy">Copy code</button><button class="outline" id="done">Done</button></div>
+      </div>
+    </dialog>
+  </main>
+</body>
+</html>

@@ -39,7 +39,7 @@ To turn on the server-side spam guards:
 
 Until that redeploy, client-side honeypot, timing, validation and cooldown checks still run. The live collector continues to accept the existing payload shape.
 
-Repair enquiries go to n8n, not the Google Sheet. The website now sends `reference` and `enquiry_reference`, and also puts the same `MHC-…` value at the top of `message` so the current workflow can keep working without a mapping change. If you want n8n to reject bursts or incomplete payloads, add a Rate Limit or IF validation node on `repair-lead-capture`. That n8n edit is optional and is not required for the website update.
+Repair enquiries go to n8n. With the private service configured they also enter the staff inbox with the same enquiry reference. Google Sheets handles the other enquiry forms. The website now sends `reference` and `enquiry_reference`, and also puts the same `MHC-…` value at the top of `message` so the current workflow can keep working without a mapping change. If you want n8n to reject bursts or incomplete payloads, add a Rate Limit or IF validation node on `repair-lead-capture`. That n8n edit is optional and is not required for the website update.
 
 ## Data and safety rules
 
@@ -53,3 +53,8 @@ Repair enquiries go to n8n, not the Google Sheet. The website now sends `referen
 ## Measurement connection
 
 Google Analytics 4 is connected through measurement ID `G-GKG8YE4YRN`. It loads only after the visitor allows analytics and records privacy-conscious events for WhatsApp, calls, email, directions and generated leads. Form content, contact details and enquiry references are not sent to Analytics. The privacy notice and footer privacy control explain and manage this choice.
+
+
+## Service desk
+
+See [the service desk guide](private-service/hosted/README.md) for customer requests, reservations, check-in, repair updates and print queue expiry. Those features depend on the hosted configuration. The n8n workflow and optional Google digest have independent deployments. The Google digest does not cover the private queue. Never include PDFs or private tracking codes in a lead payload.

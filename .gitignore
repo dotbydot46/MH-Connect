@@ -6,3 +6,5 @@ design-qa.md
 *.sqlite*
 *.db
 *.db-*
+*.env
+*.secret

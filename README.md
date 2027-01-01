@@ -28,7 +28,7 @@ Live site: https://mhconnect.uk/
 
 ## Visual policy
 
-All pages share the responsive black and gold design and self-hosted Manrope typography. The two real shop photographs in `assets/photos` show the MH Connect storefront and interior. The WebP illustrations in `assets/shop` and `assets/services` were generated for the website. They illustrate services and product categories. They do not verify inventory, premises or staff.
+All pages share the responsive black and gold design and self-hosted Manrope typography. The two real shop photographs in `assets/photos` show the MH Connect storefront and interior. The WebP illustrations in `assets/editorial`, `assets/shop` and `assets/services` were generated for the website. They illustrate services and product categories. They do not verify inventory, premises or staff.
 
 All public pages share `site.css`; page-specific override stylesheets are not used. GitHub Pages serves the root HTML files on `main` directly. Vite is used for local preview and build checks only.
 
@@ -58,13 +58,17 @@ See `GROWTH_SYSTEM.md` for the customer and staff workflow. See `AUTOMATION_SETU
 
 The public shop is designed for GitHub Pages. Customers can add multiple items to an in-memory collection bag, adjust the list and send a single WhatsApp draft. No bag data is persisted after the page closes. Use shop.html with #products, #repair, #print, #track or #trade. The booking form also appears on the phone repairs page. Update its shared markup in partials/repair.html and run npm run sync before committing.
 
-- Edit shop-data.mjs with verified retail prices in **pence** and available quantities in whole units. Each item can have its own row. Keep a category and art key from the existing examples. Use null for unconfirmed values, 0 stock when sold out. This is a manual list. Update after sales. WhatsApp requests do not reserve inventory. Confirm and hold stock before asking customers to travel.
-- For each confirmed repair, add a row to repairPrices with brand, model, issue, preference and price. Copy exact model names from models and option values from partials/repair.html. Unlisted combinations need a human quote. The existing n8n workflow receives preferred_date and the same request in the message. Manually confirm prices, dates and parts availability. Check these fields with a staging webhook before launch.
+- With hosted services enabled, staff manage confirmed stock, prices and estimates at /staff/ under Catalogue. No code edit is needed for a price change. For each item enter the price in pounds and the physical count including reserved units. Update counts after counter sales. Confirmed reservations reduce availability, then collection reduces stock. The site does not synchronise with a till or eBay.
+- Keep the generic templates in shop-data.mjs unpriced. They supply categories, artwork and fallback enquiries. Customer prices and repair estimates come from the desk. The existing n8n workflow also receives repair enquiries. Both routes share one enquiry reference. Check the reference before acting and confirm appointment details directly.
 - Confirm A4 assumptions in shop-logic.mjs with the counter team. Ten or more single-sided pages across copies receive the volume rate, double-sided prices apply per complete pair, odd pages use the normal single rate and lamination applies to each physical sheet. Other sizes and stapling are on request. Keep printing.html in sync.
-- Stock checks, print enquiries without uploads and valuations prepare WhatsApp drafts. The customer must send the message. No payment or automatic valuation is taken.
+- Collection requests and valuations can go to the staff inbox. The alternative WhatsApp links and file-free print enquiries prepare drafts. The customer must send the message. No payment or automatic valuation is taken.
 - For local verification use Node 24, npm ci, npm run sync, npm run build and node --test tests/shop.test.mjs.
 
-### Optional private service
+### Hosted customer services
+
+See [the deployment and staff guide](private-service/hosted/README.md). The hosted implementation includes authenticated queue access and an automatic tracking refresh. Use one backend per environment. Empty configuration preserves the manual paths.
+
+### Optional local reference service
 
 Leave privateApi empty for phone status enquiries and file-free print quotes. Public GitHub Pages cannot host the service. No staff secrets, customer data or uploaded files belong in this repository.
 

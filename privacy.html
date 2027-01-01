@@ -21,7 +21,7 @@
   <link rel="icon" href="assets/photos/mh-connect-logo-160.png" />
   <link rel="apple-touch-icon" href="assets/photos/mh-connect-logo-160.png" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="site.css?v=20270101-studio1" />
+  <link rel="stylesheet" href="site.css?v=20270101-ops1" />
   
   <link rel="canonical" href="https://mhconnect.uk/privacy.html" />
   <meta property="og:url" content="https://mhconnect.uk/privacy.html" />
@@ -345,9 +345,12 @@
           <p>When you contact us, we may receive your name, phone number, email address, service request, device model, document details, photos you choose to send, and any message you provide. If you allow analytics, Google Analytics 4 may also collect limited technical information about your visit, such as pages viewed and actions like calls or WhatsApp clicks.</p>
         </article>
 
-        <article class="note-card reveal note-card-wide">
+        <article class="note-card reveal note-card-wide" id="online-services">
           <h2>Online shop</h2>
-          <p>Collection and trade-in enquiries open a WhatsApp draft. Send only the product and condition details needed for a quote. When private PDF upload is available, we use the file, print settings and contact number to arrange printing. The upload service removes them within 24 hours. Files sent separately by email or WhatsApp are handled outside that service. Repair tracking uses a private code to retrieve a status. Keep your code private and contact the shop if you lose it.</p>
+          <p>You can ask on WhatsApp or send a request to our service desk. We use your contact number and the item or phone details to arrange collection or discuss a valuation. For repairs we also receive your name, optional email, requested date and repair details. We encrypt contact details and notes in the queue. New requests expire after seven days, confirmed reservations after 48 hours and booked requests after 30 days. We remove the request when staff close it, mark an order collected or check a device in for tracking. Confirmed repair bookings and enquiry records in other systems may be kept separately. The print calculator works without an upload.</p>
+          <p><strong>Online printing.</strong> When you choose to upload, we process the PDF, your print settings and phone number to check the job, confirm the price and arrange collection. The staff queue encrypts those details and stores a random reference. Access expires within 24 hours and a scheduled task clears expired jobs. Staff remove downloaded files after printing. Copies sent separately by email or WhatsApp are outside this queue.</p>
+          <p><strong>Tracking.</strong> We keep a repair reference, a one-way hash of the private code, the stage and timestamps. Status access expires 90 days after the last update or 24 hours after collection is recorded. Anyone with your code can check the stage. Keep it private and call us if you lose it. The status page clears your result after five minutes or when you leave the tab.</p>
+          <p>We use Supabase for staff authentication, the private queue and status checks. Short-lived request counts help limit abuse. Hosting providers may retain technical logs or backups separately from active records. We keep third-party analytics off the shop and staff pages.</p>
         </article>
         <article class="note-card reveal note-card-wide">
           <h2>How we use it</h2>
@@ -391,7 +394,7 @@
 
         <article class="note-card reveal">
           <h2>Website enquiry forms</h2>
-          <p>The repair form sends your name, phone number, optional email, device model, repair issue, message (including your repair preference) and a unique MHC enquiry reference to MH Connect through n8n. It shows a confirmation when the enquiry is accepted. The contact form asks for a phone number if you choose a phone call, or an email address if you choose email. Other website forms send the details and a unique enquiry reference to our private lead tracker and open a prepared WhatsApp message. The website also uses simple anti-spam checks, such as a hidden field, a short form-filling time and a brief pause between submissions. Your form details are not saved in browser storage, and WhatsApp or your email app receives a message only if you choose to send it.</p>
+          <p>The repair form sends your name, phone number, optional email, device model, repair issue, message (including your repair preference) and a unique MHC enquiry reference to MH Connect through n8n. It shows a confirmation when the enquiry is accepted. The contact form asks for a phone number if you choose a phone call, or an email address if you choose email. The general contact, accessory, printing enquiry and watch forms send the details and a unique enquiry reference to our private lead tracker and open a prepared WhatsApp message. The website also uses simple anti-spam checks, such as a hidden field, a short form-filling time and a brief pause between submissions. Your form details are not saved in browser storage, and WhatsApp or your email app receives a message only if you choose to send it.</p>
         </article>
 
         <article class="note-card reveal" id="analytics">
@@ -485,6 +488,6 @@
     </div>
   </footer>
   <a class="floating-wa" href="https://wa.me/447337323727?text=Hi%20MH%20Connect%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noopener" aria-label="WhatsApp MH Connect"><i data-icon="whatsapp"></i>WhatsApp</a>
-  <script type="module" src="script.js?v=20270101-studio1"></script>
+  <script type="module" src="script.js?v=20270101-ops1"></script>
 </body>
 </html>

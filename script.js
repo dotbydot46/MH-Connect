@@ -106,7 +106,8 @@ function saveAnalyticsPreference(preference) {
 }
 
 function loadGoogleAnalytics() {
-  if (window.__mhAnalyticsLoaded) return;
+  // Keep third-party scripts off the page that handles uploads and private codes.
+  if (window.__mhAnalyticsLoaded || document.querySelector('#track-form')) return;
   window.__mhAnalyticsLoaded = true;
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function gtag() {
@@ -800,6 +801,7 @@ document.querySelectorAll("[data-repair-form]").forEach((form) => {
     }
 
     const reference = makeEnquiryReference();
+    const deskData = { ...details };
     if (value("visit")) details.message += "\nRequested visit (subject to confirmation): " + value("visit");
     const lines = repairHandoffLines(reference, details);
     const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
@@ -826,11 +828,16 @@ document.querySelectorAll("[data-repair-form]").forEach((form) => {
     hideEnquiryFallback(form);
 
     try {
-      const response = await fetchWithTimeout(REPAIR_LEAD_ENDPOINT, {
-        method: "POST",
-        body: payload
-      }, 20000);
-      if (!response.ok) throw new Error(`Repair submission failed: ${response.status}`);
+      const workflow = fetchWithTimeout(REPAIR_LEAD_ENDPOINT, {
+        method: "POST", body: payload
+      }, 20000).then(reply => {
+        if (!reply.ok) throw Error("Workflow unavailable");
+      });
+      const channels = [workflow];
+      if (form.recordBooking) channels.push(form.recordBooking(deskData, reference, value("visit")));
+      // Each channel receives the same public reference. A request is not a confirmed appointment.
+      const acknowledgements = await Promise.allSettled(channels);
+      if (!acknowledgements.some(reply => reply.status === 'fulfilled')) throw Error('Enquiry unavailable');
       showEnquiryStatus(
         form,
         reference,

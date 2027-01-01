@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer">
+  <link rel="stylesheet" href="service-tools.css?v=ops1">
   <title>Shop &amp; Collect in Croydon | MH Connect</title>
   <meta name="description" content="Browse phones and accessories, request a repair quote, check print prices or sell your phone at MH Connect in Addiscombe, Croydon." />
   <meta name="theme-color" content="#08080a" />
@@ -21,7 +23,7 @@
   <link rel="icon" href="assets/photos/mh-connect-logo-160.png" />
   <link rel="apple-touch-icon" href="assets/photos/mh-connect-logo-160.png" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="site.css?v=20270101-studio1" />
+  <link rel="stylesheet" href="site.css?v=20270101-ops1" />
   <link rel="canonical" href="https://mhconnect.uk/shop.html" />
   <meta property="og:url" content="https://mhconnect.uk/shop.html" />
 </head>
@@ -137,7 +139,7 @@
         <div class="shop-filters" aria-label="Product categories" role="group"></div>
         <p class="shop-note" role="status" id="shop-count"></p>
         <div class="shop-grid"></div>
-        <p class="shop-note">Product images are illustrative. We’ll confirm the exact item, price and collection time on WhatsApp before you travel.</p>
+        <p class="shop-note">Product images are illustrative. We’ll confirm the exact item, price and collection time before you travel.</p>
         <dialog class="collect store-dialog" aria-labelledby="collect-title">
           <div class="detail-shot"><div class="product-render" aria-hidden="true"></div></div>
           <form class="enquiry-panel" id="collect-form" method="dialog">
@@ -161,6 +163,12 @@
         <h2 id="bag-title">Your bag</h2>
         <div class="bag-lines"></div>
         <p data-bag-total role="status"></p>
+        <form id="reserve" method="dialog" hidden>
+          <label>Phone number for collection<input type="tel" name="phone" required maxlength="22" autocomplete="tel"></label>
+          <button class="store-btn full" type="submit">Request collection</button>
+          <small>Wait for confirmation before travelling. Pay at the counter. <a href="privacy.html#online-services">Privacy</a></small>
+        </form>
+        <p data-order-message tabindex="-1" role="status"></p>
         <button type="button" class="store-btn full" data-checkout>Request collection on WhatsApp</button>
         <button type="button" class="store-btn secondary full" data-continue>Continue shopping</button>
         <p class="shop-note">Availability and price are confirmed by the shop. Pay when you collect. Your bag clears when you leave this page.</p>
@@ -219,7 +227,7 @@
           <div class="print-rates"><span>A4 black &amp; white<strong>50p per page</strong></span><span>A4 colour<strong>£1 per page</strong></span></div>
           <a href="printing.html#prices-title">View all print prices →</a>
         </div>
-        <form class="enquiry-panel" id="print-form" method="post">
+        <form class="enquiry-panel" id="print-form" method="post" autocomplete="off">
           <h3>Print options</h3>
           <div class="shop-fields">
             <label>Paper size<select name="size"></select></label>
@@ -232,13 +240,17 @@
           <output class="shop-total" data-print-total aria-live="polite"></output>
           <p>Single-sided A4 gets the 10-page rate across all copies. Each double-sided copy starts on a fresh sheet. An odd last page costs the single rate.</p>
           <fieldset hidden disabled id="pdf-options">
-            <label>PDF document (up to 10 MB)<input name="pdf" type="file" accept="application/pdf,.pdf" required></label>
+            <legend>Send your document privately</legend>
+            <label>PDF · up to 10 MB<input name="pdf" type="file" accept="application/pdf,.pdf" required></label>
             <label>Phone number for collection<input name="phone" type="tel" autocomplete="tel" maxlength="22" required></label>
-            <p>Upload only documents you have permission to share. Files are removed from the upload service within 24 hours. <a href="privacy.html">Privacy notice</a></p>
+            <p>Choose a PDF without a password. Check the page count above. Only upload files you have permission to print. For sensitive records, please visit us in person.</p>
+            <p>We’ll use your number to confirm the price and collection. The online queue expires within 24 hours. <a href="privacy.html#online-services">How we handle files</a></p>
           </fieldset>
           <p data-print-manual>Online upload is unavailable. Send just the print settings on WhatsApp and bring your file to the shop.</p>
-          <button class="btn btn-gold full" type="submit">Ask on WhatsApp</button>
-          <p role="status"></p>
+          <button class="btn btn-gold full" type="submit" data-upload-submit>Ask on WhatsApp</button>
+          <p role="status" tabindex="-1" aria-live="polite"></p>
+          <button class="btn btn-outline full" type="button" hidden data-settings-only>Ask on WhatsApp without a file</button>
+          <small data-settings-note hidden>Only your print settings go into the message. Bring your document to the shop.</small>
         </form>
       </section>
       <section data-panel="track" hidden>
@@ -250,9 +262,13 @@
         </div>
         <div class="enquiry-panel">
           <form id="track-form" method="post" autocomplete="off" hidden>
-            <label>Private tracking code<input name="code" type="password" required maxlength="32" pattern="[a-fA-F0-9]{32}" title="Enter the 32 characters issued by the shop" autocomplete="off"></label>
+            <label>Private tracking code<input name="code" type="password" required maxlength="48" autocapitalize="none" spellcheck="false" placeholder="Enter or paste your code" autocomplete="off"></label>
             <button class="btn btn-gold full" type="submit">Check status</button>
             <output role="status" class="shop-total" hidden></output>
+            <div data-live-check hidden>
+              <small data-last-checked></small>
+              <button class="btn btn-outline full" type="reset">Hide status and clear code</button>
+            </div>
           </form>
           <div class="progress-card">
             <p class="shop-kicker" data-progress-label>Repair stages</p>
@@ -286,12 +302,15 @@
           <div data-trade-step hidden>
             <h3>Check your details</h3>
             <dl class="trade-review"></dl>
+            <label hidden id="value-contact">Phone number for a valuation<input name="phone" type="tel" autocomplete="tel" maxlength="22" disabled></label>
           </div>
           <div class="trade-controls">
             <button type="button" class="store-btn secondary" data-prev>Back</button>
             <button type="submit" class="btn btn-gold" data-next>Continue</button>
           </div>
-          <small>Review and send the draft. Leave out passwords, IMEI numbers and personal documents.</small>
+          <p tabindex="-1" role="status" data-value-message></p>
+          <button type="button" class="store-btn full secondary" data-value-chat hidden>Ask on WhatsApp instead</button>
+          <small>Leave out passwords, IMEI numbers and personal documents. <a href="privacy.html#online-services">Privacy</a></small>
         </form>
       </section>
     </div>
@@ -358,7 +377,7 @@
     </div>
   </footer>
   <a class="floating-wa" href="https://wa.me/447337323727?text=Hi%20MH%20Connect%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noopener" aria-label="WhatsApp MH Connect"><i data-icon="whatsapp"></i>WhatsApp</a>
-  <script type="module" src="script.js?v=20270101-studio1"></script>
-  <script type="module" src="shop.mjs?v=20270101-studio1"></script>
+  <script type="module" src="script.js?v=20270101-ops1"></script>
+  <script type="module" src="shop.mjs?v=20270101-ops1"></script>
 </body>
 </html>

@@ -25,3 +25,10 @@ export const repairPrices = [];
 
 // Set only after deploying the private service with HTTPS and testing retention.
 export const privateApi = '';
+
+// Browser-safe publishable key only. Never use a secret key here.
+export const publicAuthKey = '';
+
+export const issueOptions = ['Screen replacement enquiry', 'Battery replacement enquiry', 'Charging port repair enquiry', 'Speaker or microphone enquiry', 'Back glass or housing enquiry', 'Diagnostic enquiry'];
+
+export const preferenceOptions = ['Please recommend the best value option', 'Lowest suitable cost', 'Better quality / premium option', 'Closest available quality to original'];
