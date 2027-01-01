@@ -51,7 +51,7 @@ function renderPremiumIcons() {
   document.querySelectorAll('i[data-icon]').forEach((icon, index) => {
     const name = icon.dataset.icon;
     const path = iconPaths[name] || iconPaths.sparkle;
-    const compact = Boolean(icon.closest(".top-bar, .nav-links, .bag-toggle, .site-footer, .floating-wa, .socials"));
+    const compact = Boolean(icon.closest(".top-bar, .nav-links, .bag-toggle, .site-footer, .floating-wa, .socials, .service-page main"));
     icon.setAttribute('aria-hidden', 'true');
     if (compact) {
       icon.innerHTML = `<svg viewBox="0 0 24 24" focusable="false" role="img"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${path}</g></svg>`;
@@ -265,7 +265,32 @@ if (yearElement) {
   yearElement.textContent = new Date().getFullYear();
 }
 
+// Keep the skip link on the requested URL when the 404 page uses a root base URL.
+const errorMain = document.querySelector(".error-page");
+if (errorMain) {
+  document.querySelector(".skip-link")?.addEventListener("click", event => {
+    event.preventDefault();
+    errorMain.focus();
+  });
+}
+
+const servicesMenu = document.querySelector(".more-services");
+document.addEventListener("click", event => {
+  if (servicesMenu?.open && !servicesMenu.contains(event.target)) servicesMenu.open = false;
+});
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape") return;
+  if (servicesMenu?.open) {
+    servicesMenu.open = false;
+    servicesMenu.querySelector("summary").focus();
+  } else if (navLinks?.classList.contains("is-open")) {
+    closeMenu();
+    menuToggle.focus();
+  }
+});
+
 const closeMenu = () => {
+  if (servicesMenu) servicesMenu.open = false;
   if (!menuToggle || !navLinks) return;
   const label = menuToggle.querySelector(".sr-only");
   menuToggle.setAttribute("aria-expanded", "false");
@@ -330,7 +355,7 @@ fillButtons.forEach((button) => {
     const form = document.querySelector(button.dataset.fillForm);
     if (!form) return;
 
-    const field = form.elements[button.dataset.field];
+    const field = form.elements.namedItem(button.dataset.field);
     const value = button.dataset.value || "";
 
     if (field) {

@@ -20,22 +20,17 @@ const WARRANTY_WA =
   "https://wa.me/447337323727?text=Hi%20MH%20Connect%2C%20I%20need%20help%20with%20a%20warranty%20or%20aftercare%20question.";
 
 const PAGES = {
-  "shop.html": { active: "shop" },
-  "index.html": { active: "home" },
-  "phone-repairs.html": { active: "repairs" },
-  "accessories.html": { active: "accessories" },
-  "printing.html": { active: "printing" },
-  "watches-jewellery.html": { active: "watches" },
-  "contact.html": { active: "contact" },
-  "warranty.html": {
-    active: "",
-    topWaHref: WARRANTY_WA,
-    navWaHref: WARRANTY_WA,
-    navWaLabel: "Get Support"
-  },
-  "review.html": { active: "" },
-  "privacy.html": { active: "" },
-  "404.html": { active: "" }
+  "shop.html": {},
+  "index.html": {},
+  "phone-repairs.html": {},
+  "accessories.html": {},
+  "printing.html": {},
+  "watches-jewellery.html": {},
+  "contact.html": {},
+  "warranty.html": { support: true },
+  "review.html": {},
+  "privacy.html": {},
+  "404.html": {}
 };
 
 const IMAGE_META = {
@@ -64,22 +59,22 @@ function read(relPath) {
   return readFileSync(resolve(root, relPath), "utf8");
 }
 
-function navClass(active, key) {
-  return active === key ? ' class="active"' : "";
-}
-
-function renderHeader(page) {
-  return headerTemplate
-    .replaceAll("{{TOP_WA_HREF}}", page.topWaHref || DEFAULT_WA)
-    .replaceAll("{{NAV_WA_HREF}}", page.navWaHref || DEFAULT_WA)
-    .replaceAll("{{NAV_WA_LABEL}}", page.navWaLabel || "WhatsApp Us")
-    .replaceAll("{{NAV_SHOP}}", navClass(page.active, "shop"))
-    .replaceAll("{{NAV_HOME}}", navClass(page.active, "home"))
-    .replaceAll("{{NAV_REPAIRS}}", navClass(page.active, "repairs"))
-    .replaceAll("{{NAV_ACCESSORIES}}", navClass(page.active, "accessories"))
-    .replaceAll("{{NAV_PRINTING}}", navClass(page.active, "printing"))
-    .replaceAll("{{NAV_WATCHES}}", navClass(page.active, "watches"))
-    .replaceAll("{{NAV_CONTACT}}", navClass(page.active, "contact"));
+function renderHeader(fileName, page, storefront, links) {
+  const info = read("partials/info.html").replace("{{TOP_WA_HREF}}", DEFAULT_WA);
+  const bag = fileName === "shop.html"
+    ? '<button type="button" class="bag-toggle" aria-label="Open collection bag"><i data-icon="bag"></i><span data-count hidden>0</span></button>'
+    : '<a href="shop.html#products" class="bag-toggle" aria-label="Shop products"><i data-icon="bag"></i></a>';
+  let header = links(headerTemplate)
+    .replace("{{BAG}}", bag)
+    .replace("{{TAGLINE}}", storefront ? "" : "<small>Your Local Tech &amp; Lifestyle Store</small>")
+    .replace("{{INFO}}", storefront ? "" : info);
+  if (!storefront) {
+    header = header.replace('href="' + fileName + '"', 'aria-current="page" href="' + fileName + '"');
+  }
+  if (page.support) {
+    header = header.replace(DEFAULT_WA, WARRANTY_WA).replace("WhatsApp Us", "Get Support");
+  }
+  return header;
 }
 
 function decodeHtml(value) {
@@ -227,11 +222,7 @@ function syncHtml(fileName, page) {
   const storefront = shop || fileName === "index.html";
   const links = template => template.replaceAll("{{STORE}}", shop ? "" : "shop.html")
     .replaceAll("{{HOME}}", shop ? "#home" : "/");
-  const header = storefront
-    ? links(read("partials/store-header.html").trimEnd()).replace("{{BAG}}", shop
-        ? '<button type="button" class="bag-toggle" aria-label="Open collection bag"><i data-icon="bag"></i><span data-count hidden>0</span></button>'
-        : '<a href="shop.html#products" class="bag-toggle" aria-label="Shop products"><i data-icon="bag"></i></a>')
-    : renderHeader(page);
+  const header = renderHeader(fileName, page, storefront, links);
   if (storefront) {
     html = html.replace(/<!-- store:start -->[\s\S]*?<!-- store:end -->/,
       `<!-- store:start -->\n    ${links(read("partials/store-intro.html").trimEnd())}\n    <!-- store:end -->`);
@@ -257,6 +248,7 @@ function syncHtml(fileName, page) {
   if (["shop.html", "phone-repairs.html"].includes(fileName)) {
     html = html.replace(/<form [^>]*id="repair-form"[\s\S]*?<\/form>/, read("partials/repair.html").trim());
   }
+  html = html.replace(/<meta name="theme-color" content="[^"]+"/, '<meta name="theme-color" content="#08080a"');
   html = ensureSocialMeta(html, fileName);
   html = upsertFaqJsonLd(html, extractFaqs(html));
   return html;

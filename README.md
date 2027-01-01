@@ -15,6 +15,7 @@ Live site: https://mhconnect.uk/
 ## Main pages
 
 - Home
+- Shop, collection bag, repairs, printing, tracking and trade-in
 - Phone repairs
 - Mobile accessories
 - Printing, documents and passport photos
@@ -23,18 +24,19 @@ Live site: https://mhconnect.uk/
 - Warranty and aftercare
 - Review support
 - Privacy notice
+- Page not found (404)
 
 ## Visual policy
 
-The public site uses only two approved real photographs: the MH Connect storefront and shop interior. The new home and shop share partials/store-header.html and partials/store-intro.html. The WebP files in assets/shop are original generated illustrations of the device and product categories, not stock photos or evidence of available inventory. The home and shop use Manrope throughout and share the responsive black and gold storefront styles.
-
-The visual theme follows the shop front: black, gold and navy, with self-hosted Manrope and Fraunces fonts. The shop-premium layout is applied across the public pages.
+All pages share the responsive black and gold design and self-hosted Manrope typography. The two real shop photographs in `assets/photos` show the MH Connect storefront and interior. The WebP illustrations in `assets/shop` and `assets/services` were generated for the website. They illustrate services and product categories. They do not verify inventory, premises or staff.
 
 All public pages share `site.css`; page-specific override stylesheets are not used. GitHub Pages serves the root HTML files on `main` directly. Vite is used for local preview and build checks only.
 
 Shared header, footer, cache-busting asset versions, social tags and FAQ JSON-LD are kept in sync from:
 
 - `partials/header.html`
+- `partials/info.html` for the shop details strip on service pages
+- `partials/store-intro.html` for the home and shop introduction
 - `partials/footer.html`
 - `partials/asset-version.txt`
 

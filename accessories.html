@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Phone Accessories in Croydon | Cases &amp; Fitted Glass</title>
   <meta name="description" content="Phone cases, tempered glass fitted in store, chargers, cables, power banks and audio at 59 Lower Addiscombe Road, Addiscombe, Croydon. Check your model first." />
-  <meta name="theme-color" content="#071426" />
+  <meta name="theme-color" content="#08080a" />
   <meta property="og:title" content="Phone Accessories in Croydon | Cases &amp; Fitted Glass" />
   <meta property="og:description" content="Phone cases, tempered glass fitted in store, chargers, cables, power banks and audio at 59 Lower Addiscombe Road, Addiscombe, Croydon. Check your model first." />
   <meta property="og:type" content="website" />
@@ -21,7 +21,7 @@
   <link rel="icon" href="assets/photos/mh-connect-logo-160.png" />
   <link rel="apple-touch-icon" href="assets/photos/mh-connect-logo-160.png" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="site.css?v=20270101-store" />
+  <link rel="stylesheet" href="site.css?v=20270101-premium" />
   <link rel="canonical" href="https://mhconnect.uk/accessories.html" />
   <meta property="og:url" content="https://mhconnect.uk/accessories.html" />
   <script type="application/ld+json">
@@ -305,9 +305,9 @@
 }
 </script>
 </head>
-<body class="page-premium">
+<body class="page-premium service-page service-accessories">
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header" data-header>
+  <header class="site-header store-header" data-header>
     <div class="top-bar" aria-label="Shop information">
       <div class="container top-bar__inner">
         <span><i data-icon="pin"></i>59 Lower Addiscombe Road, Croydon CR0 6PQ</span>
@@ -316,24 +316,40 @@
         <a href="https://wa.me/447337323727?text=Hi%20MH%20Connect%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noopener"><i data-icon="whatsapp"></i>WhatsApp Us</a>
       </div>
     </div>
-
     <nav class="navbar container" aria-label="Main navigation">
-      <a class="brand brand-premium" href="/" aria-label="MH Connect home">
-        <span class="brand-mark" aria-hidden="true"><img src="assets/photos/mh-connect-logo-160.png" alt="" width="160" height="160" /></span>
-        <span class="brand-copy"><strong>MH Connect</strong><small>Your Local Tech &amp; Lifestyle Store</small></span>
+      <a class="brand" href="/" aria-label="MH Connect home">
+        <img src="assets/photos/mh-connect-logo-160.png" alt="" width="48" height="48">
+        <span class="store-name"><strong>MH <span>Connect</span></strong><small>Your Local Tech &amp; Lifestyle Store</small></span>
       </a>
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links" data-menu-toggle>
-        <span class="sr-only">Open menu</span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
-      </button>
-      <div class="nav-links" id="nav-links" data-nav-links>
-        <a href="/">Home</a>
-        <a href="shop.html">Shop</a>
-        <a href="phone-repairs.html">Phone Repairs</a>
-        <a class="active" href="accessories.html">Accessories</a>
-        <a href="printing.html">Printing</a>
-        <a href="watches-jewellery.html">Watches &amp; Jewellery</a>
+      <div class="nav-links shop-menu" id="nav-links" data-nav-links>
+        <a href="/" data-view="home">Home</a>
+        <a href="shop.html#repair" data-view="repair">Repairs</a>
+        <a href="shop.html#products" data-view="products">Shop</a>
+        <a href="shop.html#print" data-view="print">Printing</a>
+        <a href="shop.html#trade" data-view="trade">Trade in</a>
+        <details class="more-services">
+          <summary>Services</summary>
+          <div>
+            <a href="phone-repairs.html">Phone repairs</a>
+            <a aria-current="page" href="accessories.html">Accessories</a>
+            <a href="printing.html">Printing &amp; passport photos</a>
+            <a href="watches-jewellery.html">Watches &amp; jewellery</a>
+            <a href="warranty.html">Warranty &amp; aftercare</a>
+            <a href="review.html">Leave a review</a>
+            <a href="privacy.html">Privacy notice</a>
+          </div>
+        </details>
         <a href="contact.html">Contact</a>
-        <a class="nav-button" href="https://wa.me/447337323727?text=Hi%20MH%20Connect%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noopener"><i data-icon="whatsapp"></i>WhatsApp Us</a>
+      </div>
+      <div class="store-actions">
+        <a class="track-link" href="shop.html#track" data-view="track">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8v9l9 5 9-5V8Zm-9 5 9 5 9-5m-9 5v9M7.5 5.5l9 5"/></svg>
+          Track repair
+        </a>
+        <a href="shop.html#products" class="bag-toggle" aria-label="Shop products"><i data-icon="bag"></i></a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links" data-menu-toggle>
+          <span class="sr-only">Open menu</span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+        </button>
       </div>
     </nav>
   </header>
@@ -348,20 +364,29 @@
           <div class="hero-actions compact hero-cta-primary">
             <a class="btn btn-gold" href="shop.html"><i data-icon="bag"></i>Shop &amp; collect</a>
             <a class="btn btn-whatsapp" href="https://wa.me/447337323727?text=Hi%20MH%20Connect%2C%20I%20want%20to%20check%20an%20accessory.%0A%0APhone%20model%3A%0AAccessory%20needed%3A" target="_blank" rel="noopener" data-track="whatsapp" data-location="accessories_hero"><i data-icon="whatsapp"></i>WhatsApp to check stock</a>
-            <a class="btn btn-call" href="tel:+447337323727" data-location="accessories_hero"><i data-icon="phone"></i>Call 07337 323727</a>
-            <a class="btn btn-outline" href="#accessory-form"><i data-icon="case"></i>Check Availability</a>
           </div>
-          <p class="hero-text">Visit MH Connect for phone cases, tempered glass screen protectors fitted in the shop, privacy glass, fast chargers, cables, earbuds and power banks for popular iPhone, Samsung and Android models. Stock varies, so send your exact model to check availability. Customers visit from Addiscombe, East Croydon, Wallington and nearby South London.</p>
           <div class="accessory-trust-strip" aria-label="Accessories benefits">
             <span><i data-icon="screen"></i>Model fit checked</span>
             <span><i data-icon="shield"></i>Honest advice</span>
             <span><i data-icon="store"></i>Local stock support</span>
           </div>
         </div>
-
-        <aside class="service-hero-panel reveal delay-1" aria-label="Accessory stock check information">
+        <figure class="service-art">
+          <img src="assets/services/accessories.webp" width="1536" height="1024" alt="" fetchpriority="high">
+        </figure>
+      </div>
+      <div class="container service-summary">
+        <div class="summary-copy">
           <p class="eyebrow">Before you visit</p>
           <h2>Tell us the exact phone model.</h2>
+          <p class="hero-text">Visit MH Connect for phone cases, tempered glass screen protectors fitted in the shop, privacy glass, fast chargers, cables, earbuds and power banks for popular iPhone, Samsung and Android models. Stock varies, so send your exact model to check availability. Customers visit from Addiscombe, East Croydon, Wallington and nearby South London.</p>
+          <div class="service-alternatives">
+            <a class="btn btn-call" href="tel:+447337323727" data-location="accessories_hero"><i data-icon="phone"></i>Call 07337 323727</a>
+            <a class="btn btn-outline" href="#accessory-form"><i data-icon="case"></i>Check Availability</a>
+          </div>
+        </div>
+        <aside class="service-hero-panel reveal delay-1" aria-label="Accessory stock check information">
+
           <div class="hero-service-list">
             <div><i data-icon="phone"></i><span><strong>Model checked</strong>We confirm the exact model before recommending a case or screen protector.</span></div>
             <div><i data-icon="bag"></i><span><strong>Stock confirmed</strong>Ask about colour, style or connection type before travelling.</span></div>
@@ -553,6 +578,6 @@
     </div>
   </footer>
   <a class="floating-wa" href="https://wa.me/447337323727?text=Hi%20MH%20Connect%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noopener" aria-label="WhatsApp MH Connect"><i data-icon="whatsapp"></i>WhatsApp</a>
-  <script type="module" src="script.js?v=20270101-store"></script>
+  <script type="module" src="script.js?v=20270101-premium"></script>
 </body>
 </html>
