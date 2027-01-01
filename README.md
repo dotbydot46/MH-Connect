@@ -26,7 +26,7 @@ Live site: https://mhconnect.uk/
 
 ## Visual policy
 
-The public site uses only two approved real photographs: the MH Connect storefront and shop interior. The homepage hero uses a custom in-repo 3D showcase built from SVG and CSS. Service explanation otherwise uses text and the shared 3D-style icon system.
+The public site uses only two approved real photographs: the MH Connect storefront and shop interior. The new home and shop share partials/store-header.html and partials/store-intro.html. The WebP files in assets/shop are original generated illustrations of the device and product categories, not stock photos or evidence of available inventory. The home and shop use Manrope throughout and share the responsive black and gold storefront styles.
 
 The visual theme follows the shop front: black, gold and navy, with self-hosted Manrope and Fraunces fonts. The shop-premium layout is applied across the public pages.
 
@@ -54,7 +54,7 @@ See `GROWTH_SYSTEM.md` for the customer and staff workflow. See `AUTOMATION_SETU
 
 ## Digital shop
 
-The public shop runs on GitHub Pages. Use shop.html with #products, #repair, #print, #track or #trade. The booking form also appears on the phone repairs page. Update its shared markup in partials/repair.html and run npm run sync before committing.
+The public shop is designed for GitHub Pages. Customers can add multiple items to an in-memory collection bag, adjust the list and send a single WhatsApp draft. No bag data is persisted after the page closes. Use shop.html with #products, #repair, #print, #track or #trade. The booking form also appears on the phone repairs page. Update its shared markup in partials/repair.html and run npm run sync before committing.
 
 - Edit shop-data.mjs with verified retail prices in **pence** and available quantities in whole units. Each item can have its own row. Keep a category and art key from the existing examples. Use null for unconfirmed values, 0 stock when sold out. This is a manual list. Update after sales. WhatsApp requests do not reserve inventory. Confirm and hold stock before asking customers to travel.
 - For each confirmed repair, add a row to repairPrices with brand, model, issue, preference and price. Copy exact model names from models and option values from partials/repair.html. Unlisted combinations need a human quote. The existing n8n workflow receives preferred_date and the same request in the message. Manually confirm prices, dates and parts availability. Check these fields with a staging webhook before launch.

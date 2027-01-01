@@ -223,9 +223,21 @@ function ensureSocialMeta(html, fileName) {
 
 function syncHtml(fileName, page) {
   let html = read(fileName);
-  const header = renderHeader(page);
+  const shop = fileName === "shop.html";
+  const storefront = shop || fileName === "index.html";
+  const links = template => template.replaceAll("{{STORE}}", shop ? "" : "shop.html")
+    .replaceAll("{{HOME}}", shop ? "#home" : "/");
+  const header = storefront
+    ? links(read("partials/store-header.html").trimEnd()).replace("{{BAG}}", shop
+        ? '<button type="button" class="bag-toggle" aria-label="Open collection bag"><i data-icon="bag"></i><span data-count hidden>0</span></button>'
+        : '<a href="shop.html#products" class="bag-toggle" aria-label="Shop products"><i data-icon="bag"></i></a>')
+    : renderHeader(page);
+  if (storefront) {
+    html = html.replace(/<!-- store:start -->[\s\S]*?<!-- store:end -->/,
+      `<!-- store:start -->\n    ${links(read("partials/store-intro.html").trimEnd())}\n    <!-- store:end -->`);
+  }
 
-  if (!/<header class="site-header"[\s\S]*?<\/header>/.test(html)) {
+  if (!/<header class="site-header(?: store-header)?"[\s\S]*?<\/header>/.test(html)) {
     throw new Error(`${fileName}: shared header not found`);
   }
   if (!/<footer class="site-footer"[\s\S]*?<\/footer>/.test(html)) {
@@ -237,7 +249,7 @@ function syncHtml(fileName, page) {
     if (/class="/.test(attrs)) return `<body${attrs.replace(/class="/, 'class="page-premium ')}>`;
     return `<body class="page-premium"${attrs}>`;
   });
-  html = html.replace(/<header class="site-header"[\s\S]*?<\/header>/, header);
+  html = html.replace(/<header class="site-header(?: store-header)?"[\s\S]*?<\/header>/, header);
   html = html.replace(/<footer class="site-footer"[\s\S]*?<\/footer>/, footerPartial);
   html = html.replace(/site\.css\?v=[^"]+/g, `site.css?v=${assetVersion}`);
   html = html.replace(/script\.js\?v=[^"]+/g, `script.js?v=${assetVersion}`);

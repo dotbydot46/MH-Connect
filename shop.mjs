@@ -39,7 +39,73 @@ function setupRepair(form) {
   refresh();
 }
 
+const advice = {
+  phone: 'Tell us your preferred model, storage and budget. We’ll check what’s available in Croydon.',
+  case: 'Include your exact phone model and preferred colour so we can check the fit.',
+  plug: 'Tell us your device and whether you need a cable, a wall plug or both.',
+  audio: 'Tell us what matters most to you, such as battery life or comfort.',
+  speaker: 'Choose a size and budget, and tell us where you’ll use it.',
+  watch: 'Include your phone model so we can check compatibility.',
+  perfume: 'Tell us the fragrance, bottle size or scent you’re looking for.',
+  buds: 'Include your phone model and preferred style of earbuds.'
+};
+
+function setupBag() {
+  const lines = [];
+  const bag = $('.bag-dialog');
+  const count = $('[data-count]');
+  const checkout = $('[data-checkout]');
+  function drawBag() {
+    const n = lines.reduce((sum,line) => sum + line.qty,0);
+    count.textContent = n;
+    count.hidden = !n;
+    $('.bag-toggle').setAttribute('aria-label', 'Open collection bag, ' + n + ' items');
+    checkout.hidden = !n;
+    const list = $('.bag-lines');
+    list.replaceChildren();
+    for (const line of lines) {
+      const row = document.createElement('div');
+      row.innerHTML = '<div class="product-render" aria-hidden="true"></div><div><strong></strong><p></p></div><button type="button">Remove</button>';
+      row.querySelector('.product-render').dataset.art = line.item.art;
+      row.querySelector('strong').textContent = line.qty + ' × ' + line.item.name;
+      row.querySelector('p').textContent = line.note;
+      row.querySelector('button').onclick = () => {
+        lines.splice(lines.indexOf(line),1);
+        drawBag();
+      };
+      list.append(row);
+    }
+    const known = lines.every(line => Number.isSafeInteger(line.item.price));
+    const total = lines.reduce((sum,line) => sum + line.qty * line.item.price,0);
+    $('[data-bag-total]').textContent = !n ? 'Your bag is empty.' : known
+      ? 'Estimated total · ' + money(total) : 'Ask us for the total and availability.';
+  }
+  function open() { drawBag(); bag.showModal(); }
+  $('.bag-toggle').onclick = open;
+  bag.querySelector('.shop-close').onclick = () => bag.close();
+  $('[data-continue]').onclick = () => { bag.close(); location.hash = 'products'; };
+  checkout.onclick = () => {
+    if (lines.length) whatsapp(['Please check these items for collection in Croydon.',
+      ...lines.map(({item,qty,note}) => qty + ' × ' + item.name + (note ? ' — ' + note : '')),
+      'What would the total be and when could I collect?']);
+  };
+  return {
+    open,
+    add(item,qty,note) {
+      const existing = lines.filter(line => line.item === item);
+      if (existing.reduce((sum,line) => sum + line.qty,qty) > (item.stock ?? 20)) {
+        return 'There are already some in your bag. Reduce the quantity or remove them first.';
+      }
+      const matching = existing.find(line => line.note === note);
+      if (matching) matching.qty += qty;
+      else if (lines.length < 8) lines.push({item,qty,note});
+      else return 'Your bag has eight lines. Please send this request before adding more.';
+    }
+  };
+}
+
 function setupProducts() {
+  const bag = setupBag();
   const grid = $('.shop-grid');
   const filters = $('.shop-filters');
   const search = $('#shop-search');
@@ -55,6 +121,8 @@ function setupProducts() {
   function collect(product) {
     selected = product;
     form.reset();
+    dialog.querySelector('.product-render').dataset.art = product.art;
+    $('[data-advice]').textContent = advice[product.art] || product.detail;
     quantity.max = product.stock > 0 ? Math.min(20, product.stock) : 20;
     $('#collect-title').textContent = product.name;
     $('[data-summary]').textContent = [money(product.price), availability(product.stock)].join(' · ');
@@ -65,6 +133,13 @@ function setupProducts() {
   $('.shop-close').onclick = () => dialog.close();
   form.onsubmit = event => {
     event.preventDefault();
+    if (event.submitter?.name !== 'direct') {
+      const error = bag.add(selected,quantity.valueAsNumber,details.value.trim());
+      if (error) { $('[data-subtotal]').textContent = error; return; }
+      dialog.close();
+      bag.open();
+      return;
+    }
     whatsapp(['Please check the price and availability for collection in Croydon.',
       quantity.value + ' × ' + selected.name, details.value.trim(), 'When could I collect?']);
   };
@@ -77,17 +152,17 @@ function setupProducts() {
     grid.replaceChildren();
     for (const product of items) {
       const card = document.createElement('article');
-      card.innerHTML = `<div class="shop-art"><svg viewBox="0 0 200 200" aria-hidden="true"><use/></svg></div>
+      card.innerHTML = `<div class="shop-art"><div class="product-render" aria-hidden="true"></div></div>
         <div class="shop-info"><h3></h3><p></p><div class="shop-row"><strong></strong><small></small></div>
         <button type="button"></button></div>`;
-      card.querySelector('use').setAttribute('href', new URL('./assets/shop.svg', import.meta.url).href + '#' + product.art);
+      card.querySelector('.product-render').dataset.art = product.art;
       card.querySelector('h3').textContent = product.name;
       card.querySelector('p').textContent = product.detail;
       card.querySelector('strong').textContent = money(product.price);
       card.querySelector('small').textContent = availability(product.stock);
       const button = card.querySelector('button');
       button.disabled = product.stock === 0;
-      button.textContent = button.disabled ? 'Unavailable' : product.stock > 0 ? 'Click & collect →' : 'Check & collect';
+      button.textContent = button.disabled ? 'Unavailable' : 'View details  →';
       button.setAttribute('aria-label', button.textContent + ' ' + product.name);
       button.onclick = () => collect(product);
       grid.append(card);
@@ -178,11 +253,21 @@ function setupTracking(form) {
   $('[data-track-help]').textContent = 'Use the private code issued in store. If you only have an enquiry reference, call us.';
   const result = form.querySelector('output');
   let clearStatus;
+  let generation = 0;
+  function clear() {
+    generation++;
+    result.textContent = '';
+    result.hidden = true;
+    showRepairStage();
+  }
+  form.onreset = clear;
   const button = form.querySelector('button');
-  form.oninput = () => { result.hidden = true; result.textContent = ''; };
+  form.oninput = clear;
   form.onsubmit = async event => {
     event.preventDefault();
     clearTimeout(clearStatus);
+    clear();
+    const request = generation;
     const code = form.elements.code;
     const token = code.value.toLowerCase();
     code.value = '';
@@ -192,43 +277,105 @@ function setupTracking(form) {
     try {
       const reply = await privateRequest('/track', token, {'Content-Type':'text/plain'});
       if (!reply.status) throw new Error();
+      if (generation !== request) return;
       result.textContent = reply.status;
+      showRepairStage(reply.status);
     } catch {
+      if (generation !== request) return;
       result.textContent = 'Status unavailable. Check your code or call the shop.';
     } finally {
       button.disabled = code.disabled = false;
-      clearStatus = setTimeout(() => { result.hidden = true; result.textContent = ''; }, 60000);
+      clearStatus = setTimeout(clear, 60000);
     }
   };
   window.addEventListener('pagehide', () => { form.reset(); result.hidden = true; result.textContent = ''; });
 }
 
+function stepProgress(steps, current) {
+  steps.forEach((step,i) => {
+    step.classList.toggle('passed',i < current);
+    if (i === current) step.setAttribute('aria-current','step');
+    else step.removeAttribute('aria-current');
+  });
+}
+
+function showRepairStage(status) {
+  const current = ['Device received','Waiting for parts','Being repaired','Ready for collection','Collected'].indexOf(status);
+  stepProgress(document.querySelectorAll('.progress-card li'),current);
+  $('[data-progress-label]').textContent = current === -1 ? 'Repair stages' : 'Current stage';
+}
+
+function setupTrade(form) {
+  const steps = [...form.querySelectorAll('[data-trade-step]')];
+  const previous = $('[data-prev]');
+  const next = $('[data-next]');
+  let step = 0;
+  // Only validate fields on the displayed step. Keep earlier choices in the summary.
+  form.noValidate = true;
+  function show(index, focus = true) {
+    step = index;
+    steps.forEach((el,i) => { el.hidden = step !== i; });
+    stepProgress(form.querySelectorAll('.trade-steps li'),step);
+    previous.hidden = !step;
+    next.textContent = step === 2 ? 'Request valuation on WhatsApp' : 'Continue →';
+    if (step === 2) {
+      const list = $('.trade-review');
+      list.replaceChildren();
+      const data = values(form);
+      const labels = {intent:'Request',model:'Phone',storage:'Storage',condition:'Condition',notes:'Notes'};
+      for (const [key,label] of Object.entries(labels)) {
+        const name = document.createElement('dt');
+        const value = document.createElement('dd');
+        name.textContent = label;
+        value.textContent = data[key].trim() || '—';
+        list.append(name,value);
+      }
+    }
+    const title = steps[step].querySelector('h3');
+    title.tabIndex = -1;
+    if (focus) title.focus();
+  }
+  previous.onclick = () => show(step-1);
+  form.onsubmit = event => {
+    event.preventDefault();
+    for (const field of steps[step].querySelectorAll('select,input,textarea')) {
+      if (!field.reportValidity()) return;
+    }
+    if (step < 2) return show(step+1);
+    const data = values(form);
+    whatsapp(['Please value my phone.', data.intent, data.model, data.storage, data.condition, data.notes]);
+  };
+  show(0,false);
+}
+
 function setupShop() {
   const panels = [...document.querySelectorAll('[data-panel]')];
-  function showService() {
-    const current = panels.find(p => '#' + p.dataset.panel === location.hash) || panels[0];
-    for (const panel of panels) panel.hidden = panel !== current;
-    for (const link of document.querySelectorAll('.shop-menu a')) {
-      if (link.hash === '#' + current.dataset.panel) link.setAttribute('aria-current','page');
+  const intro = $('.store-intro');
+  function showService(event) {
+    const active = panels.find(p => '#' + p.dataset.panel === location.hash);
+    const current = active?.dataset.panel || 'home';
+    intro.hidden = Boolean(active);
+    $('.back-home').hidden = !active;
+    for (const panel of panels) panel.hidden = panel !== (active || panels[0]);
+    for (const link of document.querySelectorAll('[data-view]')) {
+      if (link.dataset.view === current) link.setAttribute('aria-current','page');
       else link.removeAttribute('aria-current');
     }
-    if (current.dataset.panel !== 'track') {
-      $('#track-form').reset();
-      $('#track-form output').textContent = '';
-      $('#track-form output').hidden = true;
+    if (current !== 'track') $('#track-form').reset();
+    if (event) {
+      window.scrollTo({top:0,behavior:'instant'});
+      const heading = (active || intro).querySelector('h1,h2');
+      heading.tabIndex = -1;
+      heading.focus({preventScroll:true});
     }
   }
   window.addEventListener('hashchange', showService);
-  showService();
   setupProducts();
   setupPrint($('#print-form'));
   setupTracking($('#track-form'));
-  $('#trade-form').onsubmit = event => {
-    event.preventDefault();
-    const data = values(event.currentTarget);
-    whatsapp(['Please value my phone.', data.intent, data.model, data.storage, data.condition, data.notes]);
-  };
+  setupTrade($('#trade-form'));
+  showService();
 }
 
 setupRepair($('#repair-form'));
-if ($('.shop-menu')) setupShop();
+if ($('.shop-content')) setupShop();

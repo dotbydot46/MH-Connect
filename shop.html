@@ -21,93 +21,134 @@
   <link rel="icon" href="assets/photos/mh-connect-logo-160.png" />
   <link rel="apple-touch-icon" href="assets/photos/mh-connect-logo-160.png" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="site.css?v=20270101-shop" />
+  <link rel="stylesheet" href="site.css?v=20270101-store" />
   <link rel="canonical" href="https://mhconnect.uk/shop.html" />
   <meta property="og:url" content="https://mhconnect.uk/shop.html" />
 </head>
 <body class="page-premium page-shop" data-automation-ready="mh-connect-shop">
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header" data-header>
-    <div class="top-bar" aria-label="Shop information">
-      <div class="container top-bar__inner">
-        <span><i data-icon="pin"></i>59 Lower Addiscombe Road, Croydon CR0 6PQ</span>
-        <span><i data-icon="clock"></i><span data-open-status>Mon–Sat 9:00–19:30 • Sun closed</span></span>
-        <a href="tel:+447337323727"><i data-icon="phone"></i>07337 323727</a>
-        <a href="https://wa.me/447337323727?text=Hi%20MH%20Connect%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noopener"><i data-icon="whatsapp"></i>WhatsApp Us</a>
-      </div>
-    </div>
-
+  <header class="site-header store-header" data-header>
     <nav class="navbar container" aria-label="Main navigation">
-      <a class="brand brand-premium" href="/" aria-label="MH Connect home">
-        <span class="brand-mark" aria-hidden="true"><img src="assets/photos/mh-connect-logo-160.png" alt="" width="160" height="160" /></span>
-        <span class="brand-copy"><strong>MH Connect</strong><small>Your Local Tech &amp; Lifestyle Store</small></span>
+      <a class="brand" href="#home" aria-label="MH Connect home">
+        <img src="assets/photos/mh-connect-logo-160.png" alt="" width="48" height="48">
+        <strong>MH <span>Connect</span></strong>
       </a>
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links" data-menu-toggle>
-        <span class="sr-only">Open menu</span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
-      </button>
-      <div class="nav-links" id="nav-links" data-nav-links>
-        <a href="/">Home</a>
-        <a class="active" href="shop.html">Shop</a>
-        <a href="phone-repairs.html">Phone Repairs</a>
-        <a href="accessories.html">Accessories</a>
-        <a href="printing.html">Printing</a>
-        <a href="watches-jewellery.html">Watches &amp; Jewellery</a>
+      <div class="nav-links shop-menu" id="nav-links" data-nav-links>
+        <a href="#home" data-view="home">Home</a>
+        <a href="#repair" data-view="repair">Repairs</a>
+        <a href="#products" data-view="products">Shop</a>
+        <a href="#print" data-view="print">Printing</a>
+        <a href="#trade" data-view="trade">Trade in</a>
         <a href="contact.html">Contact</a>
-        <a class="nav-button" href="https://wa.me/447337323727?text=Hi%20MH%20Connect%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noopener"><i data-icon="whatsapp"></i>WhatsApp Us</a>
+      </div>
+      <div class="store-actions">
+        <a class="track-link" href="#track" data-view="track">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8v9l9 5 9-5V8Zm-9 5 9 5 9-5m-9 5v9M7.5 5.5l9 5"/></svg>
+          Track repair
+        </a>
+        <button type="button" class="bag-toggle" aria-label="Open collection bag"><i data-icon="bag"></i><span data-count hidden>0</span></button>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links" data-menu-toggle>
+          <span class="sr-only">Open menu</span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+        </button>
       </div>
     </nav>
   </header>
 
   <main id="main">
-    <div class="shop-banner">
-      <div class="container">
-        <div>
-          <p><i data-icon="pin"></i> Addiscombe · Croydon</p>
-          <h1>Shop <span>&amp; collect.</span></h1>
-          <div>Choose online. Pay in store at 59 Lower Addiscombe Road.</div>
+    <!-- store:start -->
+    <div class="store-intro">
+      <section class="launch container" aria-labelledby="home-title">
+        <div class="launch-text">
+          <a class="store-location" href="contact.html">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg>
+            Addiscombe, Croydon
+          </a>
+          <h1 id="home-title">Phone repairs.<br><span>Made simple.</span></h1>
+          <p>Get a repair quote, shop for tech or order prints for collection at 59 Lower Addiscombe Road.</p>
+          <div class="launch-buttons">
+            <a class="store-btn" href="#repair">Get a repair quote <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+            <a class="store-btn secondary" href="#products"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l1 14H3Zm4 2V6a4 4 0 0 1 8 0v3"/></svg>Shop products</a>
+          </div>
+          <div class="launch-info">
+            <a href="tel:+447337323727"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h4l2 5-3 2a16 16 0 0 0 7 7l2-3 5 2v4q0 2-3 1C10 20 4 14 3 6q-1-3 1-3Z"/></svg>07337 323727</a>
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Mon–Sat · 9am–7:30pm</span>
+          </div>
         </div>
-        <svg viewBox="0 0 480 208" aria-hidden="true" class="shop-hero-art">
-          <ellipse cx="245" cy="192" rx="222" ry="11" fill="#000" opacity=".35"/>
-          <use href="assets/shop.svg#phone" x="10" width="210" height="210" transform="rotate(-10 115 100)"/>
-          <use href="assets/shop.svg#audio" x="124" y="-9" width="238" height="238" transform="rotate(10 240 110)"/>
-          <use href="assets/shop.svg#watch" x="305" y="48" width="158" height="158" transform="rotate(15 380 120)"/>
-        </svg>
-      </div>
-    </div>
-    <div class="container shop-content">
-      <nav class="shop-menu" aria-label="Shop services">
-        <a href="#products"><i data-icon="bag"></i>Products</a>
-        <a href="#repair"><i data-icon="tools"></i>Repair quote</a>
-        <a href="#print"><i data-icon="print"></i>Printing</a>
-        <a href="#track"><i data-icon="clock"></i>Track repair</a>
-        <a href="#trade"><i data-icon="pound"></i>Sell or trade in</a>
+        <div class="launch-image">
+          <img src="assets/shop/phone.webp" width="1536" height="1024" fetchpriority="high" alt="Illustration of the screen, electronics and frame of a smartphone">
+        </div>
+      </section>
+      <nav class="service-rail container" aria-label="Quick services">
+        <a href="#repair">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="2" width="18" height="28" rx="4"/><path d="M14 26h4m1-24-4 8 4 3-5 7"/></svg>
+          <span>Repairs<small>Get a quote</small></span>
+        </a>
+        <a href="#products">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 10h22l2 19H3Zm6 3V8a5 5 0 0 1 10 0v5"/></svg>
+          <span>Shop<small>Click &amp; collect</small></span>
+        </a>
+        <a href="#print">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 11V3h16v8M8 24H3V13q0-2 2-2h22q2 0 2 2v11h-5M8 19h16v10H8Zm15-4h2M12 24h8"/></svg>
+          <span>Printing<small>Calculate price</small></span>
+        </a>
+        <a href="#trade">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 13a13 13 0 0 1 22-6l3 4m0-8v8h-8M29 19a13 13 0 0 1-22 6l-3-4m0 8v-8h8"/></svg>
+          <span>Trade in<small>Value a phone</small></span>
+        </a>
+        <a href="#track">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10"/><circle cx="16" cy="16" r="3"/><path d="M16 1v6m0 18v6M1 16h6m18 0h6"/></svg>
+          <span>Track repair<small>Check status</small></span>
+        </a>
       </nav>
+    </div>
+    <!-- store:end -->
+    <div class="container shop-content">
+      <a class="back-home" href="#home" hidden>← All services</a>
       <noscript>Turn on JavaScript to use the shop or call <a href="tel:+447337323727">07337 323727</a> for help.</noscript>
       <section data-panel="products" aria-labelledby="products-title">
         <div class="shop-row">
-          <h2 id="products-title">Shop by category</h2>
+          <h2 id="products-title">Shop the range<span>.</span></h2>
           <input type="search" id="shop-search" placeholder="Search products" aria-label="Search products">
         </div>
         <div class="shop-filters" aria-label="Product categories" role="group"></div>
         <p class="shop-note" role="status" id="shop-count"></p>
         <div class="shop-grid"></div>
         <p class="shop-note">Illustrations show the range. We’ll confirm the exact item, price and collection time on WhatsApp before you travel.</p>
-        <dialog class="collect" aria-labelledby="collect-title">
+        <dialog class="collect store-dialog" aria-labelledby="collect-title">
+          <div class="detail-shot"><div class="product-render" aria-hidden="true"></div></div>
           <form class="enquiry-panel" id="collect-form" method="dialog">
             <button type="button" class="shop-close" aria-label="Close">×</button>
             <p class="shop-kicker">Click &amp; collect</p>
             <h2 id="collect-title"></h2>
             <p data-summary></p>
+            <p data-advice></p>
             <label>Quantity<input name="quantity" type="number" required min="1" value="1" max="20"></label>
             <label>Model, colour or preferences<input name="details" maxlength="140" placeholder="Which one are you looking for?"></label>
             <output class="shop-total" data-subtotal></output>
-            <button type="submit" class="btn btn-gold full">Request collection on WhatsApp</button>
+            <button type="submit" class="btn btn-gold full">Add to collection bag</button>
+            <button type="submit" name="direct" class="store-btn secondary full">Ask on WhatsApp</button>
             <small>Send the draft and wait for confirmation. Pay in store when you collect.</small>
           </form>
         </dialog>
       </section>
+      <dialog class="store-dialog bag-dialog" aria-labelledby="bag-title">
+        <button type="button" class="shop-close" aria-label="Close">×</button>
+        <p class="shop-kicker">Collect in Croydon</p>
+        <h2 id="bag-title">Your bag</h2>
+        <div class="bag-lines"></div>
+        <p data-bag-total role="status"></p>
+        <button type="button" class="store-btn full" data-checkout>Request collection on WhatsApp</button>
+        <button type="button" class="store-btn secondary full" data-continue>Continue shopping</button>
+        <p class="shop-note">Availability and price are confirmed by the shop. Pay when you collect. Your bag clears when you leave this page.</p>
+      </dialog>
       <section data-panel="repair" hidden>
-        <div class="shop-intro"><h2>Phone repairs</h2><p>Tell us the model and fault to check pricing. Add a preferred date to request a booking.</p><a href="phone-repairs.html">Explore repair options →</a></div>
+        <div class="shop-intro">
+          <p class="shop-kicker">Repair service</p>
+          <h2>Let’s fix your <span>phone.</span></h2>
+          <p>Check your options and request a date. We’ll confirm the price, parts and time before you travel.</p>
+          <img src="assets/shop/phone.webp" width="1536" height="1024" alt="">
+          <a href="phone-repairs.html">Explore repair options →</a>
+        </div>
         <form class="enquiry-panel" id="repair-form" data-repair-form data-form-title="Phone repair enquiry" method="post">
           <h3>Get a repair quote</h3>
           <p>Choose your phone and the repair you need.</p>
@@ -146,7 +187,14 @@
         </form>
       </section>
       <section data-panel="print" hidden>
-        <div class="shop-intro"><h2>Print &amp; collect</h2><p>Check the cost of your documents, then send a request. We’ll confirm the price and collection time before printing.</p><a href="printing.html#prices-title">See all print prices →</a></div>
+        <div class="shop-intro print-intro">
+          <p class="shop-kicker">Document services</p>
+          <h2>Print &amp; collect<span>.</span></h2>
+          <p>Choose your options for an instant estimate. We’ll confirm the final price and pickup time.</p>
+          <div class="product-render" data-art="printer" aria-hidden="true"></div>
+          <div class="print-rates"><span>A4 black &amp; white<strong>50p per page</strong></span><span>A4 colour<strong>£1 per page</strong></span></div>
+          <a href="printing.html#prices-title">View all print prices →</a>
+        </div>
         <form class="enquiry-panel" id="print-form" method="post">
           <h3>Print options</h3>
           <div class="shop-fields">
@@ -170,30 +218,54 @@
         </form>
       </section>
       <section data-panel="track" hidden>
-        <div class="shop-intro"><h2>Track my repair</h2><p>Check if your device is waiting for parts, being repaired or ready to collect.</p></div>
+        <div class="shop-intro">
+          <p class="shop-kicker">Customer service</p>
+          <h2>Track my <span>repair.</span></h2>
+          <p>Find out what’s happening with your device and when it’s ready for collection.</p>
+        </div>
         <div class="enquiry-panel">
           <form id="track-form" method="post" autocomplete="off" hidden>
             <label>Private tracking code<input name="code" type="password" required maxlength="32" pattern="[a-fA-F0-9]{32}" title="Enter the 32 characters issued by the shop" autocomplete="off"></label>
             <button class="btn btn-gold full" type="submit">Check status</button>
             <output role="status" class="shop-total" hidden></output>
           </form>
+          <div class="progress-card">
+            <p class="shop-kicker" data-progress-label>Repair stages</p>
+            <ol class="progress-steps"><li>Received</li><li>Waiting for parts</li><li>In repair</li><li>Ready</li><li>Collected</li></ol>
+          </div>
           <h3 data-track-manual>Request a status update</h3>
           <p data-track-help>Online tracking isn’t available yet. Call us with your receipt handy. We’ll verify your details before sharing an update.</p>
           <a class="btn btn-outline" href="tel:+447337323727">Call 07337 323727</a>
         </div>
       </section>
       <section data-panel="trade" hidden>
-        <div class="shop-intro"><h2>Sell or trade in</h2><p>Tell us about your phone for an initial valuation. We’ll inspect it in Croydon before making a final offer.</p></div>
+        <div class="shop-intro">
+          <p class="shop-kicker">Device valuation</p>
+          <h2>Sell or <span>trade in.</span></h2>
+          <p>Tell us about your phone for an initial valuation. We’ll inspect it in Croydon before making a final offer.</p>
+          <div class="product-render" data-art="phone" aria-hidden="true"></div>
+        </div>
         <form class="enquiry-panel" id="trade-form" method="post">
+          <ol class="progress-steps trade-steps"><li>Device</li><li>Condition</li><li>Review</li></ol>
+          <div data-trade-step>
           <h3>About your phone</h3>
           <label>I'd like to<select name="intent"><option>Sell my phone</option><option>Trade in my phone</option></select></label>
           <label>Make and model<input name="model" placeholder="e.g. Samsung Galaxy S24" required maxlength="80" pattern=".*\S.*"></label>
-          <div class="shop-fields">
-            <label>Storage<select name="storage"><option>Not sure</option><option>32 GB</option><option>64 GB</option><option>128 GB</option><option>256 GB</option><option>512 GB</option><option>1 TB</option><option>Other</option></select></label>
-            <label>Condition<select name="condition" required><option value="">Choose condition</option><option>Like new</option><option>Light wear</option><option>Heavy wear</option><option>Cracked or damaged</option><option>Does not turn on</option></select></label>
+          <label>Storage<select name="storage"><option>Not sure</option><option>32 GB</option><option>64 GB</option><option>128 GB</option><option>256 GB</option><option>512 GB</option><option>1 TB</option><option>Other</option></select></label>
           </div>
+          <div data-trade-step hidden>
+            <h3>Device condition</h3>
+            <label>Condition<select name="condition" required><option value="">Choose condition</option><option>Like new</option><option>Light wear</option><option>Heavy wear</option><option>Cracked or damaged</option><option>Does not turn on</option></select></label>
           <label>Faults or repairs (optional)<textarea name="notes" rows="3" maxlength="240" placeholder="e.g. New battery, scratch on back"></textarea></label>
-          <button type="submit" class="btn btn-gold full">Request valuation on WhatsApp</button>
+          </div>
+          <div data-trade-step hidden>
+            <h3>Check your details</h3>
+            <dl class="trade-review"></dl>
+          </div>
+          <div class="trade-controls">
+            <button type="button" class="store-btn secondary" data-prev>Back</button>
+            <button type="submit" class="btn btn-gold" data-next>Continue</button>
+          </div>
           <small>Review and send the draft. Leave out passwords, IMEI numbers and personal documents.</small>
         </form>
       </section>
@@ -261,7 +333,7 @@
     </div>
   </footer>
   <a class="floating-wa" href="https://wa.me/447337323727?text=Hi%20MH%20Connect%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noopener" aria-label="WhatsApp MH Connect"><i data-icon="whatsapp"></i>WhatsApp</a>
-  <script type="module" src="script.js?v=20270101-shop"></script>
-  <script type="module" src="shop.mjs?v=20270101-shop"></script>
+  <script type="module" src="script.js?v=20270101-store"></script>
+  <script type="module" src="shop.mjs?v=20270101-store"></script>
 </body>
 </html>

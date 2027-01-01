@@ -21,7 +21,7 @@
   <link rel="icon" href="assets/photos/mh-connect-logo-160.png" />
   <link rel="apple-touch-icon" href="assets/photos/mh-connect-logo-160.png" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="site.css?v=20270101-shop" />
+  <link rel="stylesheet" href="site.css?v=20270101-store" />
   <link rel="canonical" href="https://mhconnect.uk/" />
   <meta property="og:url" content="https://mhconnect.uk/" />
   <script type="application/ld+json">
@@ -262,117 +262,92 @@
 </head>
 <body class="page-premium page-home" data-automation-ready="mh-connect-home">
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header" data-header>
-    <div class="top-bar" aria-label="Shop information">
-      <div class="container top-bar__inner">
-        <span><i data-icon="pin"></i>59 Lower Addiscombe Road, Croydon CR0 6PQ</span>
-        <span><i data-icon="clock"></i><span data-open-status>Mon–Sat 9:00–19:30 • Sun closed</span></span>
-        <a href="tel:+447337323727"><i data-icon="phone"></i>07337 323727</a>
-        <a href="https://wa.me/447337323727?text=Hi%20MH%20Connect%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noopener"><i data-icon="whatsapp"></i>WhatsApp Us</a>
-      </div>
-    </div>
-
+  <header class="site-header store-header" data-header>
     <nav class="navbar container" aria-label="Main navigation">
-      <a class="brand brand-premium" href="/" aria-label="MH Connect home">
-        <span class="brand-mark" aria-hidden="true"><img src="assets/photos/mh-connect-logo-160.png" alt="" width="160" height="160" /></span>
-        <span class="brand-copy"><strong>MH Connect</strong><small>Your Local Tech &amp; Lifestyle Store</small></span>
+      <a class="brand" href="/" aria-label="MH Connect home">
+        <img src="assets/photos/mh-connect-logo-160.png" alt="" width="48" height="48">
+        <strong>MH <span>Connect</span></strong>
       </a>
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links" data-menu-toggle>
-        <span class="sr-only">Open menu</span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
-      </button>
-      <div class="nav-links" id="nav-links" data-nav-links>
-        <a class="active" href="/">Home</a>
-        <a href="shop.html">Shop</a>
-        <a href="phone-repairs.html">Phone Repairs</a>
-        <a href="accessories.html">Accessories</a>
-        <a href="printing.html">Printing</a>
-        <a href="watches-jewellery.html">Watches &amp; Jewellery</a>
+      <div class="nav-links shop-menu" id="nav-links" data-nav-links>
+        <a href="/" data-view="home">Home</a>
+        <a href="shop.html#repair" data-view="repair">Repairs</a>
+        <a href="shop.html#products" data-view="products">Shop</a>
+        <a href="shop.html#print" data-view="print">Printing</a>
+        <a href="shop.html#trade" data-view="trade">Trade in</a>
         <a href="contact.html">Contact</a>
-        <a class="nav-button" href="https://wa.me/447337323727?text=Hi%20MH%20Connect%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noopener"><i data-icon="whatsapp"></i>WhatsApp Us</a>
+      </div>
+      <div class="store-actions">
+        <a class="track-link" href="shop.html#track" data-view="track">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8v9l9 5 9-5V8Zm-9 5 9 5 9-5m-9 5v9M7.5 5.5l9 5"/></svg>
+          Track repair
+        </a>
+        <a href="shop.html#products" class="bag-toggle" aria-label="Shop products"><i data-icon="bag"></i></a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links" data-menu-toggle>
+          <span class="sr-only">Open menu</span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+        </button>
       </div>
     </nav>
   </header>
 
   <main id="main">
-    <section class="page-hero page-hero-home modern-home-hero" aria-labelledby="home-title">
-      <div class="container page-hero-grid home-hero-grid">
-        <div class="page-hero-copy reveal">
-          <p class="eyebrow">Phone repairs, printing and accessories in Croydon</p>
-          <h1 id="home-title">Your local phone shop. <span>Repairs and printing in Croydon.</span></h1>
-          <p class="hero-title-sub">Phone repairs, accessories, printing and watch batteries in Addiscombe, near East Croydon station.</p>
-          <p class="hero-text">Visit MH Connect at 59 Lower Addiscombe Road or send the details on WhatsApp. For repairs, we’ll explain the price, part options, likely time and warranty before you decide.</p>
-
-          <div class="hero-actions compact">
-            <a class="btn btn-gold" data-service="repair" href="phone-repairs.html#repair-form"><i data-icon="tools"></i>Get a repair quote</a>
-            <a class="btn btn-outline" href="shop.html"><i data-icon="bag"></i>Shop &amp; collect</a>
-            <a class="btn btn-outline" data-service="general-whatsapp" href="https://wa.me/447337323727?text=Hi%20MH%20Connect%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noopener"><i data-icon="whatsapp"></i>Message on WhatsApp</a>
+    <!-- store:start -->
+    <div class="store-intro">
+      <section class="launch container" aria-labelledby="home-title">
+        <div class="launch-text">
+          <a class="store-location" href="contact.html">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg>
+            Addiscombe, Croydon
+          </a>
+          <h1 id="home-title">Phone repairs.<br><span>Made simple.</span></h1>
+          <p>Get a repair quote, shop for tech or order prints for collection at 59 Lower Addiscombe Road.</p>
+          <div class="launch-buttons">
+            <a class="store-btn" href="shop.html#repair">Get a repair quote <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+            <a class="store-btn secondary" href="shop.html#products"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l1 14H3Zm4 2V6a4 4 0 0 1 8 0v3"/></svg>Shop products</a>
           </div>
-
-          <div class="home-trust-row" aria-label="MH Connect service standards">
-            <span><i data-icon="shield"></i> Clear price &amp; warranty</span>
-            <span><i data-icon="clock"></i> Same-day where possible</span>
-            <span><i data-icon="store"></i> Walk-ins welcome</span>
+          <div class="launch-info">
+            <a href="tel:+447337323727"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h4l2 5-3 2a16 16 0 0 0 7 7l2-3 5 2v4q0 2-3 1C10 20 4 14 3 6q-1-3 1-3Z"/></svg>07337 323727</a>
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Mon–Sat · 9am–7:30pm</span>
           </div>
         </div>
-
-        <div class="hero-showcase reveal delay-1" data-hero-stage role="img" aria-label="MH Connect showcase for repairs, accessories, printing and watches">
-          <div class="hero-showcase__glow" aria-hidden="true"></div>
-          <div class="hero-showcase__stage" aria-hidden="true">
-            <svg class="hero-phone" viewBox="0 0 280 420" focusable="false">
-              <defs>
-                <linearGradient id="phone-body" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stop-color="#2c333d"/>
-                  <stop offset="0.5" stop-color="#12161c"/>
-                  <stop offset="1" stop-color="#090b0e"/>
-                </linearGradient>
-                <linearGradient id="phone-gold" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stop-color="#f0d48a"/>
-                  <stop offset="0.5" stop-color="#c6a15b"/>
-                  <stop offset="1" stop-color="#8a6a24"/>
-                </linearGradient>
-                <linearGradient id="phone-screen" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#1b2430"/>
-                  <stop offset="1" stop-color="#0d1218"/>
-                </linearGradient>
-              </defs>
-              <rect x="38" y="18" width="204" height="384" rx="36" fill="url(#phone-body)" stroke="url(#phone-gold)" stroke-width="4"/>
-              <rect x="54" y="42" width="172" height="336" rx="24" fill="url(#phone-screen)"/>
-              <rect x="112" y="28" width="56" height="8" rx="4" fill="#0b0d10"/>
-              <circle cx="140" cy="196" r="46" fill="none" stroke="url(#phone-gold)" stroke-width="3"/>
-              <text x="140" y="206" text-anchor="middle" fill="#ddb86a" font-family="Georgia, serif" font-size="28" font-weight="700">MH</text>
-              <path d="M78 86h124" stroke="#ddb86a" stroke-opacity="0.35" stroke-width="2"/>
-              <path d="M92 318h96" stroke="#ddb86a" stroke-opacity="0.28" stroke-width="2"/>
-            </svg>
-            <div class="hero-badge hero-badge--repairs"><i data-icon="tools"></i><span>Repairs</span></div>
-            <div class="hero-badge hero-badge--accessories"><i data-icon="shield"></i><span>Accessories</span></div>
-            <div class="hero-badge hero-badge--printing"><i data-icon="print"></i><span>Printing</span></div>
-            <div class="hero-badge hero-badge--watches"><i data-icon="watch"></i><span>Watches</span></div>
-          </div>
-          <p class="hero-showcase__caption">Repairs, accessories, printing and watch care in one local shop.</p>
+        <div class="launch-image">
+          <img src="assets/shop/phone.webp" width="1536" height="1024" fetchpriority="high" alt="Illustration of the screen, electronics and frame of a smartphone">
         </div>
-      </div>
-    </section>
+      </section>
+      <nav class="service-rail container" aria-label="Quick services">
+        <a href="shop.html#repair">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="2" width="18" height="28" rx="4"/><path d="M14 26h4m1-24-4 8 4 3-5 7"/></svg>
+          <span>Repairs<small>Get a quote</small></span>
+        </a>
+        <a href="shop.html#products">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 10h22l2 19H3Zm6 3V8a5 5 0 0 1 10 0v5"/></svg>
+          <span>Shop<small>Click &amp; collect</small></span>
+        </a>
+        <a href="shop.html#print">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 11V3h16v8M8 24H3V13q0-2 2-2h22q2 0 2 2v11h-5M8 19h16v10H8Zm15-4h2M12 24h8"/></svg>
+          <span>Printing<small>Calculate price</small></span>
+        </a>
+        <a href="shop.html#trade">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 13a13 13 0 0 1 22-6l3 4m0-8v8h-8M29 19a13 13 0 0 1-22 6l-3-4m0 8v-8h8"/></svg>
+          <span>Trade in<small>Value a phone</small></span>
+        </a>
+        <a href="shop.html#track">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10"/><circle cx="16" cy="16" r="3"/><path d="M16 1v6m0 18v6M1 16h6m18 0h6"/></svg>
+          <span>Track repair<small>Check status</small></span>
+        </a>
+      </nav>
+    </div>
+    <!-- store:end -->
 
-    <section class="signal-strip" aria-label="Quick shop information">
-      <div class="container signal-strip__inner">
-        <span><i data-icon="clock"></i><strong data-open-status>Mon–Sat 9:00–19:30 • Sun closed</strong></span>
-        <a href="tel:+447337323727"><i data-icon="phone"></i><strong>07337 323727</strong></a>
-        <a href="contact.html"><i data-icon="pin"></i><strong>Directions &amp; opening hours</strong></a>
+    <section class="container store-links" aria-labelledby="services-title">
+      <div class="shop-row">
+        <h2 id="services-title">In store<span>.</span></h2>
+        <a href="shop.html#products">Shop the range →</a>
       </div>
-    </section>
-
-    <section class="section service-choice-section" aria-labelledby="services-title">
-      <div class="container section-head centered reveal">
-        <p class="eyebrow">Choose a service</p>
-        <h2 id="services-title">Phone repairs, printing <span>and shop services.</span></h2>
-        <p>Start with the service you need. Every enquiry is prepared clearly so we can respond faster.</p>
-      </div>
-
-      <div class="container next-grid service-overview-grid home-service-grid">
-        <a class="next-card home-service-card reveal" data-service="phone-repairs" href="phone-repairs.html"><i data-icon="tools"></i><h3>Phone Repairs</h3><p>Screens, batteries, charging ports, cameras, speakers, software and diagnostics.</p><span>Get a repair quote →</span></a>
-        <a class="next-card home-service-card reveal delay-1" data-service="accessories" href="accessories.html"><i data-icon="shield"></i><h3>Phone Accessories</h3><p>Cases, screen protectors, chargers, cables, audio and power banks.</p><span>Check availability →</span></a>
-        <a class="next-card home-service-card reveal delay-2" data-service="printing" href="printing.html"><i data-icon="print"></i><h3>Printing &amp; Photos</h3><p>Documents, photocopying, scans, laminating, photo prints and passport photos.</p><span>See services &amp; prices →</span></a>
-        <a class="next-card home-service-card reveal" data-service="watches-jewellery" href="watches-jewellery.html"><i data-icon="watch"></i><h3>Watches &amp; Jewellery</h3><p>Watch battery replacement, straps, bracelet adjustment and jewellery care.</p><span>View care services →</span></a>
+      <div class="shop-grid">
+        <a href="phone-repairs.html"><div class="product-render" data-art="phone" aria-hidden="true"></div><strong>Phone repairs</strong></a>
+        <a href="accessories.html"><div class="product-render" data-art="audio" aria-hidden="true"></div><strong>Accessories</strong></a>
+        <a href="printing.html"><div class="product-render" data-art="printer" aria-hidden="true"></div><strong>Print &amp; photos</strong></a>
+        <a href="watches-jewellery.html"><div class="product-render" data-art="watch" aria-hidden="true"></div><strong>Watch care</strong></a>
       </div>
     </section>
 
@@ -390,7 +365,7 @@
         </aside>
         <div class="section-copy reveal delay-1">
           <p class="eyebrow">Repairs without the confusion</p>
-          <h2 id="repair-focus-title">Know what you are agreeing to <span>before work begins.</span></h2>
+          <h2 id="repair-focus-title">Your quote, <span>explained.</span></h2>
           <p>Repair quality can vary. We explain the available part options, total price, likely completion time and technical warranty before ordering or fitting anything. For screen, battery and charging-port work, read the full <a href="phone-repairs.html">phone repairs in Croydon</a> page before you visit Lower Addiscombe Road.</p>
           <ul class="check-list">
             <li><i data-icon="shield"></i><span><strong>Clear part options</strong> Standard, premium or best available where the model allows.</span></li>
@@ -419,7 +394,7 @@
 
         <div class="customer-review-copy reveal delay-1">
           <p class="eyebrow">Customer feedback</p>
-          <h2 id="customer-review-title">Feedback after a <span>phone repair.</span></h2>
+          <h2 id="customer-review-title">What customers <span>say.</span></h2>
           <blockquote>
             <p>“The way they fixed my phone and repaired my phone screen was outstanding. The worker was extremely kind and experienced and had lots of knowledge.”</p>
             <footer><strong>Lauren Bruce</strong><span>Google review • 5 stars</span></footer>
@@ -444,7 +419,7 @@
         </div>
         <div class="about-copy reveal delay-1">
           <p class="eyebrow">About MH Connect</p>
-          <h2 id="about-title">A local walk-in shop in <span>Addiscombe, Croydon.</span></h2>
+          <h2 id="about-title">Inside <span>MH Connect.</span></h2>
           <p>MH Connect is at 59 Lower Addiscombe Road, Croydon CR0 6PQ. Visit for <a href="phone-repairs.html">phone repairs</a>, accessories, printing, watch batteries and jewellery care, or send the details first on WhatsApp. The shop is operated by MH Connect Ltd (Company No. 17406285), a UK private limited company.</p>
           <ul class="check-list">
             <li><i data-icon="store"></i><span><strong>Walk-in repairs and services</strong> Call in during opening hours, or contact the shop before you visit.</span></li>
@@ -470,7 +445,7 @@
         </figure>
         <div class="visit-copy reveal delay-1">
           <p class="eyebrow">Visit MH Connect</p>
-          <h2 id="visit-title">Your local shop on <span>Lower Addiscombe Road.</span></h2>
+          <h2 id="visit-title">Visit us in <span>Croydon.</span></h2>
           <p>Bring your phone, document, watch or jewellery item to the shop. We are convenient for Addiscombe, East Croydon, central Croydon, Shirley, Selhurst, Woodside and South Norwood, with East Croydon station within easy reach.</p>
           <div class="visit-details">
             <p><i data-icon="pin"></i><span><strong>59 Lower Addiscombe Road</strong>Croydon, CR0 6PQ</span></p>
@@ -548,6 +523,6 @@
     </div>
   </footer>
   <a class="floating-wa" href="https://wa.me/447337323727?text=Hi%20MH%20Connect%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noopener" aria-label="WhatsApp MH Connect"><i data-icon="whatsapp"></i>WhatsApp</a>
-  <script type="module" src="script.js?v=20270101-shop"></script>
+  <script type="module" src="script.js?v=20270101-store"></script>
 </body>
 </html>

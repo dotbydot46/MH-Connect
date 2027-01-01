@@ -51,7 +51,7 @@ function renderPremiumIcons() {
   document.querySelectorAll('i[data-icon]').forEach((icon, index) => {
     const name = icon.dataset.icon;
     const path = iconPaths[name] || iconPaths.sparkle;
-    const compact = Boolean(icon.closest(".top-bar, .nav-links, .site-footer, .floating-wa, .socials"));
+    const compact = Boolean(icon.closest(".top-bar, .nav-links, .bag-toggle, .site-footer, .floating-wa, .socials"));
     icon.setAttribute('aria-hidden', 'true');
     if (compact) {
       icon.innerHTML = `<svg viewBox="0 0 24 24" focusable="false" role="img"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${path}</g></svg>`;
