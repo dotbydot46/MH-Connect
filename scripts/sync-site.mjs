@@ -20,6 +20,7 @@ const WARRANTY_WA =
   "https://wa.me/447337323727?text=Hi%20MH%20Connect%2C%20I%20need%20help%20with%20a%20warranty%20or%20aftercare%20question.";
 
 const PAGES = {
+  "shop.html": { active: "shop" },
   "index.html": { active: "home" },
   "phone-repairs.html": { active: "repairs" },
   "accessories.html": { active: "accessories" },
@@ -72,6 +73,7 @@ function renderHeader(page) {
     .replaceAll("{{TOP_WA_HREF}}", page.topWaHref || DEFAULT_WA)
     .replaceAll("{{NAV_WA_HREF}}", page.navWaHref || DEFAULT_WA)
     .replaceAll("{{NAV_WA_LABEL}}", page.navWaLabel || "WhatsApp Us")
+    .replaceAll("{{NAV_SHOP}}", navClass(page.active, "shop"))
     .replaceAll("{{NAV_HOME}}", navClass(page.active, "home"))
     .replaceAll("{{NAV_REPAIRS}}", navClass(page.active, "repairs"))
     .replaceAll("{{NAV_ACCESSORIES}}", navClass(page.active, "accessories"))
@@ -239,6 +241,10 @@ function syncHtml(fileName, page) {
   html = html.replace(/<footer class="site-footer"[\s\S]*?<\/footer>/, footerPartial);
   html = html.replace(/site\.css\?v=[^"]+/g, `site.css?v=${assetVersion}`);
   html = html.replace(/script\.js\?v=[^"]+/g, `script.js?v=${assetVersion}`);
+  html = html.replace(/shop\.mjs\?v=[^"]+/g, `shop.mjs?v=${assetVersion}`);
+  if (["shop.html", "phone-repairs.html"].includes(fileName)) {
+    html = html.replace(/<form [^>]*id="repair-form"[\s\S]*?<\/form>/, read("partials/repair.html").trim());
+  }
   html = ensureSocialMeta(html, fileName);
   html = upsertFaqJsonLd(html, extractFaqs(html));
   return html;

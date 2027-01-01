@@ -3494,3 +3494,159 @@ body.show-floating .floating-wa {
     transform: none;
   }
 }
+
+/* Shop and repair booking */
+.page-shop { background: #fbfaf7; }
+.shop-content [hidden], #repair-form [hidden] { display: none !important; }
+.shop-banner {
+  background: radial-gradient(ellipse 36% 140% at 72% 75%, #4c412f 0%, transparent 92%),
+              linear-gradient(116deg,#0b111c,#192431 60%,#101621);
+  color: #eeece7;
+}
+.shop-banner .container, .shop-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.shop-banner .container { min-height: 236px; padding-block: 14px; }
+.shop-banner h1 { margin: 0 0 12px; color: white; }
+.shop-banner h1 span, .shop-banner p { color: #f1cb83; }
+.shop-banner p, .shop-kicker {
+  display:flex;
+  align-items:center;
+  gap: 9px;
+  margin-bottom: 10px;
+  font-weight: 800;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  font-size: .76rem;
+}
+.shop-hero-art { width: 42%; max-width: 480px; filter:drop-shadow(0 9px 10px #0006); }
+.shop-content { padding-bottom: 80px; }
+.shop-menu {
+  display: grid;
+  grid-template-columns: repeat(5,1fr);
+  border-bottom: 1px solid #ddd9d1;
+  margin-bottom: 40px;
+}
+.shop-menu a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 19px 0;
+  font-weight: 800;
+  text-decoration: none;
+  color: #364153;
+  border-bottom: 3px solid transparent;
+}
+.shop-menu a[aria-current], .shop-menu a:hover { color: #765010; border-color: #b8914e; }
+.shop-menu i, .shop-banner i { width: 23px; height:23px; }
+.shop-content h2 { font-size:clamp(1.9rem,3vw,2.55rem); margin-bottom: 0; }
+#shop-search { padding: 12px 18px; border: 1px solid #ccc8be; border-radius: 12px; width: min(100%,300px); }
+.shop-filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 22px 0 26px; }
+.shop-filters button, .shop-close {
+  padding: 9px 17px;
+  font-size: .9rem;
+  font-weight: 700;
+  line-height: 1.45;
+  cursor: pointer;
+  border-radius: 24px;
+  background: white;
+  border: 1px solid #d7d5ce;
+  color: #374051;
+}
+.shop-filters button[aria-pressed=true], .shop-filters button:hover { background: #151d29; color: white; border-color: #151d29; }
+.shop-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap: 20px; }
+.shop-grid article { border:1px solid #e1dfd7; border-radius:20px; background:white; overflow:hidden; box-shadow:0 8px 18px #15192208; }
+.shop-art {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 94%, #0002, transparent 28%),
+              linear-gradient(145deg,#f8f7f4,#e6e1d8);
+}
+.shop-grid article:nth-child(3n + 1) .shop-art { background-color:#e3e9f0; background-blend-mode:multiply,soft-light; }
+.shop-art svg { width: 74%; height: 185px; padding: 11px; filter:drop-shadow(0 6px 4px #10131826); transition: transform .25s; }
+@media (prefers-reduced-motion:no-preference) {
+  .shop-grid article:hover svg { transform: translateY(-4px) rotate(-3deg); }
+}
+.shop-info { padding: 18px; }
+.shop-info h3 { font: 800 1.05rem/1.3 Manrope,sans-serif; margin:0; }
+.shop-info p,.shop-note { font-size: .88rem; color:#525c6b; }
+.shop-info p { margin: 3px 0 15px; }
+.shop-note { margin-top: 20px; }
+.shop-note:empty { display:none; }
+.shop-info .shop-row { font-size: .9rem; gap:5px; flex-wrap:wrap; }
+.shop-info small { color:#75500f; font-size:.8rem; font-weight:700; }
+.shop-info button {
+  background:#17202e;
+  color:#fff;
+  border:none;
+  padding:12px 5px;
+  border-radius:10px;
+  margin-top:14px;
+  width:100%;
+  font-size:.92rem;
+  font-weight:800;
+  cursor:pointer;
+}
+.shop-info button:hover { background:#ead09c; color:#10151e; }
+.shop-info button:disabled { background:#ddd; color:#555; cursor:default; }
+.collect { border:0; border-radius:24px; max-width: min(94%,490px); padding:0; }
+.collect::backdrop { background:#090e1ac2; }
+.shop-close { position:absolute; right:15px; top:15px; font-size:1.5rem; padding:0; width:42px; height:42px; }
+#collect-title { margin:18px 0 9px; font-size:1.9rem; }
+.shop-content section:not([data-panel=products]) {
+  display:grid; grid-template-columns: 1fr 1.35fr; gap: 48px; align-items:start;
+}
+.shop-intro p { max-width: 39ch; margin-block:16px; }
+.shop-intro a { font-weight:800; color:#735113; }
+.shop-fields { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 16px; }
+.shop-fields > *, .shop-content .enquiry-panel, #repair-form, .shop-fields input { min-width:0; }
+.shop-total { display:block; border-radius:12px; margin:0 0 18px; padding:16px; font-weight:800; background:#f6edd9; color:#53390c; }
+#track-form .shop-total { margin-top:16px; }
+#pdf-options { border:none; padding:0; margin:0; min-width:0; }
+#track-form, #print-form [role=status]:not(:empty) { margin-block:16px; }
+#repair-form, .shop-content .enquiry-panel { overflow-wrap:anywhere; }
+@media (min-width:1121px) and (max-width:1240px) {
+  .nav-links > a { padding:9px 6px; font-size:.86rem; }
+}
+@media (max-width:1000px) {
+  .shop-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .shop-menu a { flex-direction:column; gap:4px; font-size:.87rem; }
+  .shop-content section:not([data-panel=products]) { grid-template-columns:1fr; gap:22px; max-width:650px; margin:auto; }
+}
+@media (max-width:760px) {
+  .shop-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .shop-banner .container { min-height:174px; }
+  .shop-banner h1 { font-size:clamp(2.1rem,6vw,3rem); }
+  .shop-banner .container > div { font-size:.88rem; }
+  .shop-menu { margin-bottom:24px; }
+  .shop-menu a { text-align:center; line-height:1.2; padding:12px 2px; justify-content:start; font-size:.77rem; }
+  [data-panel=products] > .shop-row { align-items:stretch; flex-direction:column; }
+  #shop-search { width:100%; }
+  .shop-filters { gap:6px; margin:14px 0 18px; }
+  .shop-filters button { padding:8px 12px; font-size:.8rem; }
+  .shop-info { padding:12px; display:flex; flex-direction:column; flex:1; }
+  .shop-info .shop-row { margin-top:auto; }
+  .shop-grid article { display:flex; flex-direction:column; }
+  .shop-info button { font-size:.81rem; }
+  .shop-art svg { height:145px; }
+}
+@media (max-width:560px) {
+  .shop-banner .container { display:block; position:relative; padding-block:20px; min-height:0; }
+  .shop-banner p { font-size:.64rem; }
+  .shop-hero-art { position:absolute; right:-6px; top:5px; width:35%; }
+  .shop-banner h1 { font-size:8vw; }
+  .shop-banner .container > div > div { max-width:31ch; }
+  .shop-fields { grid-template-columns:1fr; }
+  .shop-content .enquiry-panel, #repair-form { padding:18px; }
+  .shop-info h3 { font-size:.96rem; }
+  .shop-info p { font-size:.79rem; }
+  .shop-menu a { font-size:.7rem; }
+  .shop-info .shop-row { flex-direction:column; align-items:start; gap:0; }
+}
+@media (max-width:359px) {
+  .shop-grid { grid-template-columns:1fr; }
+}

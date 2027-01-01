@@ -1,0 +1,41 @@
+export const money = pence => Number.isSafeInteger(pence) && pence >= 0
+  ? '£' + (pence / 100).toFixed(2) : 'Ask for price';
+
+export function availability(stock) {
+  if (!Number.isSafeInteger(stock) || stock < 0) return 'Check stock';
+  return stock ? stock + ' in stock' : 'Out of stock';
+}
+
+export function repairEstimate(prices, selection) {
+  const keys = ['brand', 'model', 'issue', 'preference'];
+  const matches = prices.filter(row => keys.every(key => selection[key] && row[key] === selection[key]));
+  return matches.length === 1 && matches[0].price > 0 && Number.isSafeInteger(matches[0].price)
+    ? matches[0].price : null;
+}
+
+export const printChoices = {
+  size: ['A4', 'A5', 'Other'],
+  colour: ['Black & white', 'Colour'],
+  sides: ['Single-sided', 'Double-sided'],
+  finish: ['No finishing', 'Laminate each sheet', 'Staple each copy']
+};
+
+export function validPrint(job) {
+  return Object.entries(printChoices).every(([key, values]) => values.includes(job[key]))
+    && [job.pages, job.copies].every(n => Number.isInteger(n) && n >= 1 && n <= 500);
+}
+
+export function printEstimate(job) {
+  if (!validPrint(job) || job.size !== 'A4' || job.finish === 'Staple each copy') return null;
+  const { pages, copies } = job;
+  const colour = job.colour === 'Colour';
+  const duplex = job.sides === 'Double-sided';
+  const singleRate = colour ? 100 : 50;
+  const doubleRate = colour ? 150 : 80;
+  const sheets = duplex ? Math.ceil(pages / 2) : pages;
+  // Each copy starts on a fresh sheet. A trailing odd page is single-sided.
+  const print = duplex
+    ? Math.floor(pages / 2) * doubleRate + (pages % 2) * singleRate
+    : pages * (pages * copies >= 10 ? singleRate * 0.8 : singleRate);
+  return copies * (print + (job.finish === 'Laminate each sheet' ? sheets * 200 : 0));
+}

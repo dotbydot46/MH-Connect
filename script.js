@@ -762,7 +762,7 @@ document.querySelectorAll("[data-repair-form]").forEach((form) => {
       name: value("name"),
       phone: value("phone"),
       email: value("email"),
-      model: value("model"),
+      model: [value("brand"), value("model") === "other" ? value("otherModel") : value("model")].join(" "),
       issue: value("issue"),
       preference: value("preference"),
       message: value("message")
@@ -775,6 +775,7 @@ document.querySelectorAll("[data-repair-form]").forEach((form) => {
     }
 
     const reference = makeEnquiryReference();
+    if (value("visit")) details.message += "\nRequested visit (subject to confirmation): " + value("visit");
     const lines = repairHandoffLines(reference, details);
     const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
     const mailtoUrl = enquiryMailto(reference, lines);
@@ -787,6 +788,7 @@ document.querySelectorAll("[data-repair-form]").forEach((form) => {
       phone_number: details.phone,
       email: details.email,
       device_model: details.model,
+      preferred_date: value("visit"),
       repair_issue: details.issue,
       message: `Reference: ${reference}\n\n${details.message}\n\nRepair preference: ${details.preference}`,
       source: "website",

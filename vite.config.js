@@ -9,6 +9,7 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: {
+        shop: resolve(root, "shop.html"),
         home: resolve(root, "index.html"),
         repairs: resolve(root, "phone-repairs.html"),
         accessories: resolve(root, "accessories.html"),

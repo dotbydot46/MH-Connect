@@ -21,7 +21,7 @@
   <link rel="icon" href="assets/photos/mh-connect-logo-160.png" />
   <link rel="apple-touch-icon" href="assets/photos/mh-connect-logo-160.png" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="site.css?v=20261228-regular-hours" />
+  <link rel="stylesheet" href="site.css?v=20270101-shop" />
   <link rel="canonical" href="https://mhconnect.uk/phone-repairs.html" />
   <meta property="og:url" content="https://mhconnect.uk/phone-repairs.html" />
   <script type="application/ld+json">
@@ -326,6 +326,7 @@
       </button>
       <div class="nav-links" id="nav-links" data-nav-links>
         <a href="/">Home</a>
+        <a href="shop.html">Shop</a>
         <a class="active" href="phone-repairs.html">Phone Repairs</a>
         <a href="accessories.html">Accessories</a>
         <a href="printing.html">Printing</a>
@@ -345,9 +346,10 @@
           <p class="hero-title-sub">Walk-in screen, battery and charging port repairs at 59 Lower Addiscombe Road, Croydon CR0 6PQ.</p>
           <p class="hero-local-proof"><i data-icon="star"></i><span><strong>5.0 from 8 Google reviews.</strong> Upfront quote and recorded warranty before work begins.</span></p>
           <div class="hero-actions compact hero-cta-primary">
+            <a class="btn btn-gold" href="shop.html#track"><i data-icon="clock"></i>Track my repair</a>
             <a class="btn btn-whatsapp" href="https://wa.me/447337323727?text=Hi%20MH%20Connect%2C%20I%20would%20like%20to%20ask%20about%20a%20phone%20repair." target="_blank" rel="noopener" data-location="repairs_hero"><i data-icon="whatsapp"></i>WhatsApp for a quote</a>
             <a class="btn btn-call" href="tel:+447337323727" data-location="repairs_hero"><i data-icon="phone"></i>Call 07337 323727</a>
-            <a class="btn btn-outline" href="#repair-form"><i data-icon="tools"></i>Start Repair Enquiry</a>
+            <a class="btn btn-outline" href="#repair-form"><i data-icon="tools"></i>Get a repair quote</a>
           </div>
           <p class="hero-text">Bring your iPhone, Samsung or other Android phone to the shop, or send the model and fault. We confirm repair options, part availability, price, timing and warranty before work begins. Some repairs can be same-day where parts allow. Walk-ins from Addiscombe, East Croydon, Wallington and nearby South London are welcome at 59 Lower Addiscombe Road.</p>
           <div class="repair-trust-strip" aria-label="Repair benefits">
@@ -438,27 +440,41 @@
           </div>
         </div>
 
-        <form class="enquiry-panel reveal delay-1" id="repair-form" data-repair-form data-form-title="Phone repair enquiry">
-          <h3>Send a Repair Enquiry</h3>
-          <p>Required: name, phone number, phone model and a short description of the fault. We’ll create a unique MHC enquiry reference and contact you about the next step.</p>
-          <label for="repair-name">Your Name*<input id="repair-name" type="text" name="name" placeholder="Enter your name" autocomplete="name" required></label>
-          <label for="repair-phone">Phone Number*<input id="repair-phone" type="tel" name="phone" placeholder="Enter your phone number" autocomplete="tel" inputmode="tel" required></label>
-          <label for="repair-email">Email (optional)<input id="repair-email" type="email" name="email" placeholder="Enter your email address" autocomplete="email"></label>
-          <label for="repair-model">Phone Model*<input id="repair-model" type="text" name="model" placeholder="e.g. iPhone 13 Pro, Samsung S22" required></label>
-          <label for="repair-issue">Repair issue<select id="repair-issue" name="issue" required>
-            <option value="Screen replacement enquiry">Screen replacement enquiry</option>
-            <option value="Battery replacement enquiry">Battery replacement enquiry</option>
-            <option value="Charging port repair enquiry">Charging port repair enquiry</option>
-            <option value="Speaker or microphone enquiry">Speaker or microphone enquiry</option>
-            <option value="Back glass or housing enquiry">Back glass or housing enquiry</option>
-            <option value="Diagnostic enquiry">Diagnostic enquiry</option>
+        <form class="enquiry-panel" id="repair-form" data-repair-form data-form-title="Phone repair enquiry" method="post">
+          <h3>Get a repair quote</h3>
+          <p>Choose your phone and the repair you need.</p>
+          <div class="shop-fields">
+            <label>Brand<select name="brand" required><option value="">Choose brand</option></select></label>
+            <label>Model<select id="repair-model" name="model" required><option value="">Choose model</option></select></label>
+          </div>
+          <label hidden>Exact make and model<input name="otherModel" maxlength="70" disabled pattern=".*\S.*" placeholder="Enter your phone model"></label>
+          <label>Repair issue<select id="repair-issue" name="issue" required>
+            <option value="">Choose fault</option>
+            <option value="Screen replacement enquiry">Screen replacement</option>
+            <option value="Battery replacement enquiry">Battery replacement</option>
+            <option value="Charging port repair enquiry">Charging port</option>
+            <option value="Speaker or microphone enquiry">Speaker or microphone</option>
+            <option value="Back glass or housing enquiry">Back glass or housing</option>
+            <option value="Diagnostic enquiry">Other / diagnostics</option>
           </select></label>
-          <label for="repair-preference">What matters most? (optional)<select id="repair-preference" name="preference"><option value="Please recommend the best value option">Please recommend the best value option</option><option value="Lowest suitable cost">Lowest suitable cost</option><option value="Better quality / premium option">Better quality / premium option</option><option value="Closest available quality to original">Closest available quality to original</option></select></label>
-          <label for="repair-message">What issue are you facing?*<textarea id="repair-message" name="message" rows="4" placeholder="e.g. Cracked screen, battery draining, not charging, no sound, etc." required></textarea></label>
+          <label>Preferred repair quality<select id="repair-preference" name="preference">
+            <option value="Please recommend the best value option">Recommend the best value</option>
+            <option value="Lowest suitable cost">Budget</option>
+            <option value="Better quality / premium option">Premium</option>
+            <option value="Closest available quality to original">Closest to original</option>
+          </select></label>
+          <output class="shop-total" aria-live="polite" data-repair-total>Choose a model and fault for an estimate.</output>
+          <label>Preferred visit (optional)<input name="visit" type="date"></label>
+          <div class="shop-fields">
+            <label>Your name<input id="repair-name" name="name" autocomplete="name" required></label>
+            <label>Phone number<input id="repair-phone" type="tel" name="phone" autocomplete="tel" required></label>
+          </div>
+          <label>Email (optional)<input id="repair-email" type="email" name="email" autocomplete="email"></label>
+          <label>What happened?<textarea id="repair-message" name="message" rows="2" minlength="8" placeholder="e.g. The screen is cracked and touch has stopped working." required></textarea></label>
           <input class="hp-field" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <button class="btn btn-gold full" type="submit"><i data-icon="mail"></i>Send Repair Enquiry</button>
+          <button class="btn btn-gold full" type="submit">Request quote or booking</button>
           <p class="form-status" data-repair-status role="status" aria-live="polite" aria-atomic="true" hidden></p>
-          <small><i data-icon="lock"></i>Your details are sent to MH Connect to respond to your repair enquiry. <a href="privacy.html">Privacy notice</a>.</small>
+          <small>We’ll confirm parts, price and appointment before you visit. <a href="privacy.html">Privacy notice</a></small>
         </form>
       </div>
     </section>
@@ -504,6 +520,9 @@
       <nav class="footer-column footer-links" aria-label="Footer quick links">
         <h3>Quick Links</h3>
         <a href="/">Home</a>
+        <a href="shop.html">Shop &amp; collect</a>
+        <a href="shop.html#track">Track my repair</a>
+        <a href="shop.html#trade">Sell or trade in</a>
         <a href="phone-repairs.html">Phone Repairs</a>
         <a href="accessories.html">Accessories</a>
         <a href="printing.html">Printing</a>
@@ -540,6 +559,7 @@
     </div>
   </footer>
   <a class="floating-wa" href="https://wa.me/447337323727?text=Hi%20MH%20Connect%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noopener" aria-label="WhatsApp MH Connect"><i data-icon="whatsapp"></i>WhatsApp</a>
-  <script type="module" src="script.js?v=20261228-regular-hours"></script>
+  <script type="module" src="script.js?v=20270101-shop"></script>
+  <script type="module" src="shop.mjs?v=20270101-shop"></script>
 </body>
 </html>

@@ -1,0 +1,36 @@
+<form class="enquiry-panel" id="repair-form" data-repair-form data-form-title="Phone repair enquiry" method="post">
+          <h3>Get a repair quote</h3>
+          <p>Choose your phone and the repair you need.</p>
+          <div class="shop-fields">
+            <label>Brand<select name="brand" required><option value="">Choose brand</option></select></label>
+            <label>Model<select id="repair-model" name="model" required><option value="">Choose model</option></select></label>
+          </div>
+          <label hidden>Exact make and model<input name="otherModel" maxlength="70" disabled pattern=".*\S.*" placeholder="Enter your phone model"></label>
+          <label>Repair issue<select id="repair-issue" name="issue" required>
+            <option value="">Choose fault</option>
+            <option value="Screen replacement enquiry">Screen replacement</option>
+            <option value="Battery replacement enquiry">Battery replacement</option>
+            <option value="Charging port repair enquiry">Charging port</option>
+            <option value="Speaker or microphone enquiry">Speaker or microphone</option>
+            <option value="Back glass or housing enquiry">Back glass or housing</option>
+            <option value="Diagnostic enquiry">Other / diagnostics</option>
+          </select></label>
+          <label>Preferred repair quality<select id="repair-preference" name="preference">
+            <option value="Please recommend the best value option">Recommend the best value</option>
+            <option value="Lowest suitable cost">Budget</option>
+            <option value="Better quality / premium option">Premium</option>
+            <option value="Closest available quality to original">Closest to original</option>
+          </select></label>
+          <output class="shop-total" aria-live="polite" data-repair-total>Choose a model and fault for an estimate.</output>
+          <label>Preferred visit (optional)<input name="visit" type="date"></label>
+          <div class="shop-fields">
+            <label>Your name<input id="repair-name" name="name" autocomplete="name" required></label>
+            <label>Phone number<input id="repair-phone" type="tel" name="phone" autocomplete="tel" required></label>
+          </div>
+          <label>Email (optional)<input id="repair-email" type="email" name="email" autocomplete="email"></label>
+          <label>What happened?<textarea id="repair-message" name="message" rows="2" minlength="8" placeholder="e.g. The screen is cracked and touch has stopped working." required></textarea></label>
+          <input class="hp-field" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button class="btn btn-gold full" type="submit">Request quote or booking</button>
+          <p class="form-status" data-repair-status role="status" aria-live="polite" aria-atomic="true" hidden></p>
+          <small>We’ll confirm parts, price and appointment before you visit. <a href="privacy.html">Privacy notice</a></small>
+        </form>
