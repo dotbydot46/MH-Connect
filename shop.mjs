@@ -1,4 +1,4 @@
-import { makeEnquiryReference, repairReference, samsungRequest, screenIssue, modelCode } from './enquiry.mjs?v=20270101-galaxy1';
+import { makeEnquiryReference, repairReference, repairDraft, samsungRequest, screenIssue, modelCode } from './enquiry.mjs?v=20270101-reply1';
 import { products, models, repairPrices, privateApi } from './shop-data.mjs?v=20270101-galaxy1';
 import { money, availability, repairEstimate, printChoices, printEstimate, validPrint, matchesProduct, screenModels, galaxyModels } from './shop-logic.mjs?v=20270101-galaxy1';
 
@@ -53,7 +53,15 @@ function setupRepair(form) {
   for (const name of Object.keys(models)) brand.add(new Option(name, name));
   const quick = chatLink('repair_quote', [], 'Ask for a quote on WhatsApp');
   quick.hidden = true;
-  $('[data-repair-total]').after(quick);
+  const preview = document.createElement('details');
+  const caption = document.createElement('summary');
+  const draft = document.createElement('p');
+  caption.style.cursor = 'pointer';
+  draft.style.whiteSpace = 'pre-line';
+  preview.append(caption, draft);
+  const hint = document.createElement('small');
+  hint.textContent = 'WhatsApp opens a draft. Press Send there, or use the form below. You only need one route.';
+  $('[data-repair-total]').after(preview,quick,hint);
   function refreshModels() {
     galaxy.clearDevice();
     form.elements.request_type.value = 'Fitted repair';
@@ -81,12 +89,19 @@ function setupRepair(form) {
       : samsung ? (partOnly ? 'Part only' : 'Fitted repair') + ' · We’ll confirm the part type, availability and price before you travel.'
       : price ? 'Estimated repair cost · ' + money(price) : 'Price on request · We’ll check parts and send a quote.';
     quick.hidden = !request.model || !request.issue || (custom && !otherModel.value.trim()) || !form.elements.model_code.validity.valid;
+    preview.hidden = hint.hidden = quick.hidden;
     if (!quick.hidden) {
-      const device = [request.brand === 'Other' ? '' : request.brand, custom ? otherModel.value.trim() : request.model].join(' ').trim();
-      const lines = ['Please quote for ' + device, request.issue, request.preference];
-      if (samsung) lines.push('Reference: ' + repairReference(form), ...samsungRequest(request).lines);
-      quick.href = chatLink('repair_quote', lines, '').href;
-    } else quick.removeAttribute('href');
+      const ref = repairReference(form,request);
+      caption.textContent = 'Preview WhatsApp message · ' + ref;
+      draft.textContent = repairDraft(request,ref);
+      quick.href = 'https://wa.me/447337323727?text=' + encodeURIComponent(draft.textContent);
+      quick.target = '_blank';
+      quick.rel = 'noopener noreferrer';
+    } else {
+      quick.removeAttribute('href');
+      preview.open = false;
+      draft.textContent = '';
+    }
     visit.min = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Europe/London'}).format(new Date());
     const sunday = visit.valueAsDate?.getUTCDay() === 0;
     visit.setCustomValidity(sunday ? 'The shop is closed on Sundays. Choose Monday to Saturday.' : '');

@@ -1,4 +1,4 @@
-import { makeEnquiryReference, repairReference, samsungRequest } from './enquiry.mjs?v=20270101-galaxy1';
+import { makeEnquiryReference, repairReference, samsungRequest, repairDraft, repairOutcome } from './enquiry.mjs?v=20270101-reply1';
 
 // One consistent line-icon system for all <i data-icon="..."> elements.
 const iconPaths = {
@@ -745,23 +745,6 @@ function buildLeadPayload(form, title, reference, details) {
   };
 }
 
-function repairHandoffLines(reference, values) {
-  return [
-    "Hi MH Connect, I would like to make a repair enquiry.",
-    "",
-    `Reference: ${reference}`,
-    "Enquiry type: Phone repair enquiry",
-    `Name: ${values.name}`,
-    `Phone: ${values.phone}`,
-    values.email ? `Email: ${values.email}` : "",
-    `Phone model: ${values.model}`,
-    `Issue: ${values.issue}`,
-    `Repair preference: ${values.preference}`,
-    `Message: ${values.message}`,
-    "",
-    "Please confirm the likely price, availability and next step. I can send photos if that helps."
-  ].filter((line, index, lines) => line || lines[index - 1] !== "");
-}
 
 // Repair enquiries use a confirmed n8n response rather than the WhatsApp flow.
 document.querySelectorAll("[data-repair-form]").forEach((form) => {
@@ -795,11 +778,12 @@ document.querySelectorAll("[data-repair-form]").forEach((form) => {
       return;
     }
 
-    const reference = repairReference(form);
-    const samsung = samsungRequest(Object.fromEntries(data));
+    const request = Object.fromEntries(data);
+    const reference = repairReference(form,request);
+    const samsung = samsungRequest(request);
     if (samsung.lines.length) details.message = samsung.lines.join("\n") + "\n" + details.message;
     if (value("visit")) details.message += "\nRequested visit (subject to confirmation): " + value("visit");
-    const lines = repairHandoffLines(reference, details);
+    const lines = repairDraft(request,reference).split("\n");
     const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
     const mailtoUrl = enquiryMailto(reference, lines);
 
@@ -811,6 +795,8 @@ document.querySelectorAll("[data-repair-form]").forEach((form) => {
       phone_number: details.phone,
       email: details.email,
       device_model: details.model,
+      repair_preference: details.preference,
+      request_type: request.request_type || "Fitted repair",
       preferred_date: value("visit"),
       repair_issue: details.issue,
       ...samsung.fields,
@@ -829,11 +815,19 @@ document.querySelectorAll("[data-repair-form]").forEach((form) => {
         method: "POST",
         body: payload
       }, 20000);
-      if (!response.ok) throw new Error(`Repair submission failed: ${response.status}`);
+      const outcome = await repairOutcome(response,reference);
+      if (outcome === "failed") throw new Error("Could not confirm submission");
+      if (outcome === "pending") {
+        showEnquiryStatus(form,reference,
+          `Request sent · ${escapeHtml(reference)}. We’re waiting for shop confirmation. This is not a confirmed booking. Keep your reference for follow-up.`, "warning");
+        showEnquiryFallback(form,{whatsappUrl,mailtoUrl,intro:"Need a faster reply? Follow up with the same reference. Add any extra fault details before sending."});
+        mhTrack("repair_pending", {form_id: form.id});
+        return;
+      }
       showEnquiryStatus(
         form,
         reference,
-        `Thank you — repair enquiry ${escapeHtml(reference)} has been sent. MH Connect will contact you about the next step.`,
+        `Enquiry ${escapeHtml(reference)} received. We’ll confirm the price and availability before you travel. Your visit is not booked yet.`,
         "success"
       );
       showEnquiryFallback(form, {
@@ -853,7 +847,8 @@ document.querySelectorAll("[data-repair-form]").forEach((form) => {
         `We couldn’t confirm that repair enquiry ${escapeHtml(reference)} was sent. Your details are still here. Please try again, or use WhatsApp, phone or email below.`,
         "error"
       );
-      showEnquiryFallback(form, { whatsappUrl, mailtoUrl });
+      showEnquiryFallback(form, { whatsappUrl, mailtoUrl, intro:"Your draft includes the reference and selections. Add any other fault details and press Send." });
+      mhTrack("repair_unconfirmed", {form_id: form.id});
     } finally {
       setFormBusy(form, false);
     }

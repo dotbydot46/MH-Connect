@@ -1,0 +1,67 @@
+{
+  "name": "MH Connect • Repair drafts • Offline test",
+  "nodes": [
+    {
+      "name": "Manual test",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Fictional S24 Ultra",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        230,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{body:{\"reference\":\"MHC-20270101-DEMO01\",\"device_model\":\"Samsung Galaxy S24 Ultra\",\"model_code\":\"SM-S928B\",\"network_variant\":\"5G\",\"request_type\":\"Fitted repair\",\"repair_issue\":\"Screen replacement enquiry\",\"screen_type\":\"OLED\",\"frame_option\":\"With frame\"}}}];"
+      }
+    },
+    {
+      "name": "Prepare replies",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// n8n Code node. Run once for all items after a repair Webhook.\n// This only prepares drafts. Staff must verify the model and approve each quote.\nfunction prepare(body) {\n  const ref = body.reference;\n  if (!/^MHC-\\d{8}-[A-Z0-9]{6}$/.test(ref || '') || typeof ref !== 'string' ||\n      (body.enquiry_reference && body.enquiry_reference !== ref)) throw Error('Invalid reference');\n  const issues = {\n    'Screen replacement enquiry':'screen',\n    'Battery replacement enquiry':'battery',\n    'Charging port repair enquiry':'charging port',\n    'Speaker or microphone enquiry':'speaker or microphone',\n    'Back glass or housing enquiry':'back glass or housing',\n    'Diagnostic enquiry':'diagnosis'\n  };\n  const issue = Object.hasOwn(issues,body.repair_issue) ? issues[body.repair_issue] : 'diagnosis';\n  const device = String(body.device_model || '').trim();\n  const known = /^(?:Samsung Galaxy [AS]\\d{2}(?:\\+| Ultra| FE| Edge)?|Apple iPhone (?:SE \\(202[02]\\)|Air|[78]|X[RS]?|1[0-7]e?)(?: Pro Max| Max| Pro| mini| Plus)?)$/.test(device);\n  const code = /^SM-[A-Z]\\d{3}[A-Z0-9]{0,4}(?:\\/DSN?)?$/.test(body.model_code || '') ? body.model_code : '';\n  const galaxy = device.startsWith('Samsung ');\n  const allowed = (value, choices) => choices.includes(value) ? value : '';\n  const type = allowed(body.request_type,['Part only','Fitted repair']) || 'Fitted repair';\n  const network = allowed(body.network_variant,['4G','5G']);\n  const screen = allowed(body.screen_type,['Samsung service pack','OLED','LCD']);\n  const frame = allowed(body.frame_option,['With frame','Without frame']);\n  const needsModel = !known || (galaxy && !code);\n  const customer = [\n    'Thanks for contacting MH Connect. Your reference is ' + ref + '.',\n    needsModel ? 'Could you confirm the exact model in Settings → About phone? Please leave out your IMEI, serial number and passcode.'\n      : 'We’ll check your ' + (type === 'Part only' ? 'part request' : 'repair request') + ' for the ' + device + '.',\n    'Please wait for us to confirm the price and availability before travelling.'\n  ].join(' ');\n  const choices = [device, galaxy && code, galaxy && network, issue,\n    galaxy && issue === 'screen' && screen, galaxy && issue === 'screen' && frame].filter(Boolean);\n  const supplier = needsModel || issue === 'diagnosis' ? '' :\n    'Hi, please check compatibility, available options, trade price and earliest delivery for ' +\n    choices.join(' · ') + '. Price enquiry only. Please do not order.';\n  return { reference:ref, stage:needsModel?'Confirm model':supplier?'Check supplier':'Staff review',\n    customer_draft:customer, supplier_draft:supplier, approval_required:true };\n}\nreturn $input.all().map((item, index) => ({json:prepare(item.json.body || item.json),pairedItem:{item:index}}));\n"
+      }
+    }
+  ],
+  "connections": {
+    "Manual test": {
+      "main": [
+        [
+          {
+            "node": "Fictional S24 Ultra",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fictional S24 Ultra": {
+      "main": [
+        [
+          {
+            "node": "Prepare replies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
