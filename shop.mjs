@@ -1,16 +1,30 @@
-import { products, models, repairPrices, privateApi } from './shop-data.mjs';
-import { money, availability, repairEstimate, printChoices, printEstimate, validPrint } from './shop-logic.mjs';
+import { products, models, repairPrices, privateApi } from './shop-data.mjs?v=20270101-shop2';
+import { money, availability, repairEstimate, printChoices, printEstimate, validPrint, matchesProduct, screenModels } from './shop-logic.mjs?v=20270101-shop2';
 
 const $ = selector => document.querySelector(selector);
 const values = form => Object.fromEntries(new FormData(form));
-const whatsapp = lines => {
+const chatLink = (service, lines, label) => {
   const message = ['Hi MH Connect,', ...lines].join('\n');
-  window.location.assign('https://wa.me/447337323727?text=' + encodeURIComponent(message));
+  const link = document.createElement('a');
+  link.href = 'https://wa.me/447337323727?text=' + encodeURIComponent(message);
+  link.dataset.location = 'shop_' + service;
+  link.textContent = label;
+  link.className = 'btn btn-gold full';
+  return link;
+};
+
+// Use the site's consent-aware click tracker. Never send customer notes to analytics.
+const whatsapp = (service, lines) => {
+  document.dispatchEvent(new CustomEvent('mh-shop-chat', { detail: service }));
+  window.location.assign(chatLink(service, lines, '').href);
 };
 
 function setupRepair(form) {
   const { brand, model, otherModel, visit } = form.elements;
   for (const name of Object.keys(models)) brand.add(new Option(name, name));
+  const quick = chatLink('repair_quote', [], 'Ask for a quote on WhatsApp');
+  quick.hidden = true;
+  $('[data-repair-total]').after(quick);
   function refreshModels() {
     model.length = 1;
     for (const name of models[brand.value] || []) model.add(new Option(name, name));
@@ -27,6 +41,11 @@ function setupRepair(form) {
     $('[data-repair-total]').textContent = !request.model || !request.issue
       ? 'Choose a model and fault for an estimate.'
       : price ? 'Estimated repair cost · ' + money(price) : 'Price on request · We’ll check parts and send a quote.';
+    quick.hidden = !request.model || !request.issue || (custom && !otherModel.value.trim());
+    if (!quick.hidden) {
+      const device = [request.brand === 'Other' ? '' : request.brand, custom ? otherModel.value.trim() : request.model].join(' ').trim();
+      quick.href = chatLink('repair_quote', ['Please quote for ' + device, request.issue, request.preference], '').href;
+    } else quick.removeAttribute('href');
     visit.min = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Europe/London'}).format(new Date());
     const sunday = visit.valueAsDate?.getUTCDay() === 0;
     visit.setCustomValidity(sunday ? 'The shop is closed on Sundays. Choose Monday to Saturday.' : '');
@@ -85,7 +104,7 @@ function setupBag() {
   bag.querySelector('.shop-close').onclick = () => bag.close();
   $('[data-continue]').onclick = () => { bag.close(); location.hash = 'products'; };
   checkout.onclick = () => {
-    if (lines.length) whatsapp(['Please check these items for collection in Croydon.',
+    if (lines.length) whatsapp('bag', ['Please check these items for collection in Croydon.',
       ...lines.map(({item,qty,note}) => qty + ' × ' + item.name + (note ? ' — ' + note : '')),
       'What would the total be and when could I collect?']);
   };
@@ -112,6 +131,11 @@ function setupProducts() {
   const dialog = $('.collect');
   const form = $('#collect-form');
   const { quantity, details } = form.elements;
+  const fitLabel = document.createElement('label');
+  fitLabel.textContent = 'Exact iPhone model';
+  const fit = document.createElement('select');
+  fitLabel.append(fit);
+  quantity.closest('label').before(fitLabel);
   let selected;
   let category = 'All';
   function subtotal() {
@@ -122,7 +146,13 @@ function setupProducts() {
     selected = product;
     form.reset();
     dialog.querySelector('.product-render').dataset.art = product.art;
-    $('[data-advice]').textContent = advice[product.art] || product.detail;
+    fitLabel.hidden = fit.disabled = !product.fit;
+    fit.required = Boolean(product.fit);
+    fit.replaceChildren(new Option('Choose your iPhone', ''));
+    for (const model of screenModels(models.Apple, product.fit)) fit.add(new Option(model, model));
+    $('[data-advice]').textContent = product.fit
+      ? 'Choose your model. Tell us below if you need fitting. We’ll confirm compatibility, price and stock.'
+      : product.advice || advice[product.art] || product.detail;
     quantity.max = product.stock > 0 ? Math.min(20, product.stock) : 20;
     $('#collect-title').textContent = product.name;
     $('[data-summary]').textContent = [money(product.price), availability(product.stock)].join(' · ');
@@ -133,22 +163,32 @@ function setupProducts() {
   $('.shop-close').onclick = () => dialog.close();
   form.onsubmit = event => {
     event.preventDefault();
+    const note = [fit.value, details.value.trim()].filter(Boolean).join(' · ');
     if (event.submitter?.name !== 'direct') {
-      const error = bag.add(selected,quantity.valueAsNumber,details.value.trim());
+      const error = bag.add(selected,quantity.valueAsNumber,note);
       if (error) { $('[data-subtotal]').textContent = error; return; }
       dialog.close();
       bag.open();
       return;
     }
-    whatsapp(['Please check the price and availability for collection in Croydon.',
-      quantity.value + ' × ' + selected.name, details.value.trim(), 'When could I collect?']);
+    whatsapp('product', ['Please check the price and availability for collection in Croydon.',
+      quantity.value + ' × ' + selected.name, note, 'When could I collect?']);
   };
   function draw() {
     const query = search.value.trim().toLowerCase();
     const items = products.filter(p => (category === 'All' || category === p.category)
-      && [p.name, p.category, p.detail].join(' ').toLowerCase().includes(query));
+      && matchesProduct(p, query, models.Apple));
     for (const button of filters.children) button.setAttribute('aria-pressed', button.textContent === category);
-    $('#shop-count').textContent = items.length ? '' : 'No matches. Try another category or search term.';
+    $('#shop-count').textContent = items.length ? '' : 'No matches. Clear the search or ask us about another item.';
+    if (!items.length) {
+      const reset = document.createElement('button');
+      reset.type = 'button';
+      reset.className = 'btn btn-outline';
+      reset.textContent = 'Show all products';
+      reset.onclick = () => { search.value = ''; category = 'All'; draw(); search.focus(); };
+      $('#shop-count').append(document.createElement('br'), reset,
+        chatLink('product_request', ['Can you check availability for ' + (query.slice(0,100) || category) + '?'], 'Ask on WhatsApp'));
+    }
     grid.replaceChildren();
     for (const product of items) {
       const card = document.createElement('article');
@@ -217,8 +257,9 @@ function setupPrint(form) {
     const request = job();
     if (!validPrint(request) || submit.disabled) return;
     if (!privateApi) {
-      whatsapp(['Please quote for printing and collection.', request.pages + ' pages × ' + request.copies + ' copies',
-        request.size, request.colour, request.sides, request.finish]);
+      whatsapp('print', ['Please quote for printing and collection.', request.pages + ' pages × ' + request.copies + ' copies',
+        request.size, request.colour, request.sides, request.finish,
+        $('[data-print-total]').textContent]);
       return;
     }
     const file = fields.pdf.files[0];
@@ -247,7 +288,12 @@ function setupPrint(form) {
 }
 
 function setupTracking(form) {
-  if (!privateApi) return;
+  if (!privateApi) {
+    const help = $('[data-track-help]');
+    help.textContent = 'Call or message us with your receipt handy. We’ll verify your details before sharing an update. Keep your private code and phone passcode to yourself.';
+    help.after(chatLink('repair_status', ['Could you check the status of my repair? I have my receipt ready.'], 'Ask on WhatsApp'));
+    return;
+  }
   form.hidden = false;
   $('[data-track-manual]').hidden = true;
   $('[data-track-help]').textContent = 'Use the private code issued in store. If you only have an enquiry reference, call us.';
@@ -343,7 +389,7 @@ function setupTrade(form) {
     }
     if (step < 2) return show(step+1);
     const data = values(form);
-    whatsapp(['Please value my phone.', data.intent, data.model, data.storage, data.condition, data.notes]);
+    whatsapp('trade', ['Please value my phone.', data.intent, data.model, data.storage, data.condition, data.notes]);
   };
   show(0,false);
 }

@@ -1172,6 +1172,12 @@ function mhTrack(eventName, params = {}) {
   window.gtag("event", eventName, payload);
 }
 
+document.addEventListener("mh-shop-chat", ({ detail }) => {
+  if (["bag", "product", "print", "trade"].includes(detail)) {
+    mhTrack("click_whatsapp", { cta_location: "shop_" + detail });
+  }
+});
+
 function trackFormStart(form) {
   if (!form || form.dataset.formStartTracked === "true") return;
   form.dataset.formStartTracked = "true";

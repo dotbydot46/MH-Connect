@@ -39,3 +39,18 @@ export function printEstimate(job) {
     : pages * (pages * copies >= 10 ? singleRate * 0.8 : singleRate);
   return copies * (print + (job.finish === 'Laminate each sheet' ? sheets * 200 : 0));
 }
+
+export function screenModels(phones, fit) {
+  if (fit === 'lcd') return phones;
+  if (fit === 'oled') return phones.filter(name => !/^iPhone (7|8|SE|XR|11$)/.test(name));
+  return [];
+}
+
+export function matchesProduct(product, query, phones = []) {
+  const normalise = text => text.toLowerCase().replace(/[^a-z0-9]+/g, '');
+  const number = query.match(/(?:iphone\s*|\b)(\d{1,2})\b/i)?.[1];
+  if (product.fit && number && !screenModels(phones, product.fit).some(name => name.split(' ')[1] === number)) return false;
+  const terms = [product.name, product.category, product.detail, product.keywords || '', ...screenModels(phones, product.fit)].map(normalise);
+  return query.toLowerCase().replace(/usb[ -]+c/g, 'usbc').trim().split(/\s+/)
+    .every(word => terms.some(term => term.includes(normalise(word))));
+}

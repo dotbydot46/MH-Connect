@@ -69,3 +69,35 @@ test('print files stay private and expire, invalid uploads fail',async t => {
   assert.deepEqual(store.list(),[]);
   assert.throws(() => store.file(reference));
 });
+
+import { matchesProduct } from '../shop-logic.mjs';
+import { products, models } from '../shop-data.mjs';
+
+test('search ignores USB-C punctuation and matches synonyms across fields', () => {
+  const find = query => products.filter(item => matchesProduct(item,query)).map(item => item.art);
+  for (const query of ['USB C charger','usb-c','USBC','type c cable']) assert.ok(find(query).includes('plug'));
+  assert.ok(find('Samsung case').includes('case'));
+  assert.ok(find('earphones').includes('buds'));
+  assert.equal(find('unlisted-item').length,0);
+  assert.equal(find('').length,products.length);
+});
+
+test('model selectors have unique options and distinguish Plus and Ultra', () => {
+  for (const list of Object.values(models)) assert.equal(new Set(list).size,list.length);
+  for (const name of ['Galaxy S24','Galaxy S24+','Galaxy S24 Ultra']) assert.ok(models.Samsung.includes(name));
+  assert.ok(models.Apple.includes('iPhone 12 Pro Max'));
+});
+
+import { screenModels } from '../shop-logic.mjs';
+test('screen enquiries use the requested range and keep OLED options separate', () => {
+  const lcd = screenModels(models.Apple, 'lcd');
+  const oled = screenModels(models.Apple, 'oled');
+  for (const model of ['iPhone 7','iPhone XR','iPhone 11']) {
+    assert.ok(lcd.includes(model));
+    assert.ok(!oled.includes(model));
+  }
+  for (const model of ['iPhone 11 Pro','iPhone 17 Pro Max']) assert.ok(oled.includes(model));
+  assert.ok(products.some(p => p.fit === 'lcd' && matchesProduct(p,'iphone 13 pro max incell',models.Apple)));
+  assert.ok(!products.some(p => p.fit === 'oled' && matchesProduct(p,'iphone 7 oled',models.Apple)));
+  assert.deepEqual(screenModels(models.Apple, undefined), []);
+});
