@@ -7,6 +7,8 @@ export function availability(stock) {
 }
 
 export function repairEstimate(prices, selection) {
+  // A generic rate cannot safely price a variant, assembly or supply-only request.
+  if (selection.brand === 'Samsung' || selection.request_type === 'Part only') return null;
   const keys = ['brand', 'model', 'issue', 'preference'];
   const matches = prices.filter(row => keys.every(key => selection[key] && row[key] === selection[key]));
   return matches.length === 1 && matches[0].price > 0 && Number.isSafeInteger(matches[0].price)
@@ -46,11 +48,24 @@ export function screenModels(phones, fit) {
   return [];
 }
 
-export function matchesProduct(product, query, phones = []) {
+export function galaxyModels(phones, series) {
+  return phones.filter(name => name.startsWith('Galaxy ' + series));
+}
+
+export function matchesProduct(product, query, phones = [], samsung = []) {
+  if (product.series) {
+    // Broad routing only, never infer a compatible part from a model number.
+    query = query.replace(/\bsm[- ]?([asg])\d[\w/]*\b/ig, (_, letter) =>
+      letter.toUpperCase() === 'A' ? 'Galaxy A' : 'Galaxy S');
+    const family = query.match(/\b(?:galaxy\s*)?([as])(?=\d|\s|$)/i)?.[1];
+    if (family && family.toUpperCase() !== product.series) return false;
+    query = query.replace(/\bgalaxy(?=[as]\d)/ig, 'Galaxy ').replace(/\b([as])\s+(?=\d)/ig, '$1');
+  }
   const normalise = text => text.toLowerCase().replace(/[^a-z0-9]+/g, '');
   const number = query.match(/(?:iphone\s*|\b)(\d{1,2})\b/i)?.[1];
   if (product.fit && number && !screenModels(phones, product.fit).some(name => name.split(' ')[1] === number)) return false;
-  const terms = [product.name, product.category, product.detail, product.keywords || '', ...screenModels(phones, product.fit)].map(normalise);
+  const terms = [product.name, product.category, product.detail, product.keywords || '', ...screenModels(phones, product.fit),
+    ...(product.series ? galaxyModels(samsung, product.series) : [])].map(normalise);
   return query.toLowerCase().replace(/usb[ -]+c/g, 'usbc').trim().split(/\s+/)
     .every(word => terms.some(term => term.includes(normalise(word))));
 }

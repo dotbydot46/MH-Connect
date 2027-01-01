@@ -59,10 +59,18 @@ See `GROWTH_SYSTEM.md` for the customer and staff workflow. See `AUTOMATION_SETU
 The public shop is designed for GitHub Pages. Customers can add multiple items to an in-memory collection bag, adjust the list and send a single WhatsApp draft. No bag data is persisted after the page closes. Use shop.html with #products, #repair, #print, #track or #trade. The booking form also appears on the phone repairs page. Update its shared markup in partials/repair.html and run npm run sync before committing.
 
 - Edit shop-data.mjs with verified retail prices in **pence** and available quantities in whole units. Each item can have its own row. Keep a category and art key from the existing examples. Use null for unconfirmed values, 0 stock when sold out. This is a manual list. Update after sales. WhatsApp requests do not reserve inventory. Confirm and hold stock before asking customers to travel.
-- For each confirmed repair, add a row to repairPrices with brand, model, issue, preference and price. Copy exact model names from models and option values from partials/repair.html. Unlisted combinations need a human quote. The existing n8n workflow receives preferred_date and the same request in the message. Manually confirm prices, dates and parts availability. Check these fields with a staging webhook before launch.
+- For each confirmed non-Samsung repair, add a row to repairPrices with brand, model, issue, preference and price. Copy exact model names from models and option values from partials/repair.html. Unlisted combinations need a human quote. The existing n8n workflow receives preferred_date and the same request in the message. Manually confirm prices, dates and parts availability. Check these fields with a staging webhook before launch.
 - Confirm A4 assumptions in shop-logic.mjs with the counter team. Ten or more single-sided pages across copies receive the volume rate, double-sided prices apply per complete pair, odd pages use the normal single rate and lamination applies to each physical sheet. Other sizes and stapling are on request. Keep printing.html in sync.
 - Stock checks, print enquiries without uploads and valuations prepare WhatsApp drafts. The customer must send the message. No payment or automatic valuation is taken.
 - For local verification use Node 24, npm ci, npm run sync, npm run build and node --test tests/shop.test.mjs.
+
+### Galaxy part and repair enquiries
+
+The shop and repair pages use the same Samsung choices in `partials/repair.html`. Keep the Galaxy family prefix when adding models to `shop-data.mjs`. A search result or a correctly formatted SM- code does not confirm compatibility. The repair form starts with fitting selected. The parts catalogue starts with supply only. Both let the customer switch.
+
+All Samsung requests need staff confirmation. The form sends `request_type`, `model_code`, `network_variant` and `part_type`, plus `screen_type` and `frame_option` for screens. The same description travels in the existing message. Preserve the enquiry reference across retries. Check for duplicate references before recording a new enquiry. A reference alone gives no access to a job.
+
+Run the tests above, then use an isolated copy with external requests disabled to check both pages and both Samsung families. Check the draft, a simulated submission failure and retry, a change from screen to battery and a switch back to iPhone. Keep private staff workflows, credentials and real records outside this repository.
 
 ### Optional private service
 

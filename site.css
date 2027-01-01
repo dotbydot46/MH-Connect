@@ -4421,3 +4421,51 @@ body.show-floating .floating-wa {
 }
 
 .page-home main .repair-focus-section .section-copy a, .page-home main .visit-copy .eyebrow { color:var(--accent); }
+
+/* Keep model identification and fitting choices together in both enquiry forms. */
+.galaxy-options {
+  min-width:0;
+  margin:4px 0 20px;
+  padding:14px 16px 16px;
+  border:1px solid #ffcb6145;
+  border-radius:16px;
+  background:linear-gradient(135deg,#ffbe3309,transparent 70%);
+}
+.galaxy-options legend { padding:0 7px; color:var(--accent); font-size:.93rem; font-weight:800; }
+.galaxy-choice {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:4px;
+  padding:4px;
+  border-radius:13px;
+  background:#08090c;
+  margin-bottom:15px;
+}
+.enquiry-panel .galaxy-choice label { cursor:pointer; margin:0; position:relative; }
+.enquiry-panel .galaxy-choice input { position:absolute; inset:0; width:100%; height:100%; opacity:0; margin:0; cursor:pointer; }
+.galaxy-choice span { display:grid; place-items:center; min-height:44px; text-align:center; border-radius:10px; }
+.galaxy-choice input:checked + span { color:#18130a; background:var(--accent); }
+.galaxy-choice input:focus-visible + span { outline:2px solid white; outline-offset:2px; }
+.galaxy-options small { display:block; font-size:.83rem; color:#c0c1cc; line-height:1.5; margin-top:-6px; }
+.galaxy-options:has([aria-invalid=true]) small { color:#ffb7ad; }
+.galaxy-options [data-display-options] { margin-top:16px; }
+.enquiry-panel [data-display-options] label { margin-bottom:0; }
+.galaxy-options .shop-fields { row-gap:12px; }
+.galaxy-options .galaxy-choice + .shop-fields { row-gap:0; }
+.galaxy-options select { text-overflow:ellipsis; }
+.galaxy-options input[name=model_code]:not(:placeholder-shown) { text-transform:uppercase; }
+#repair-form [data-location="shop_repair_quote"] { margin-bottom:18px; }
+.bag-lines p { overflow-wrap:anywhere; }
+.collect:has(.galaxy-options:not([hidden])) .detail-shot { align-self:start; position:sticky; top:60px; }
+@media (max-width:760px) {
+  .collect:has(.galaxy-options:not([hidden])) .detail-shot { display:none; }
+  .collect:has(.galaxy-options:not([hidden])) .shop-kicker { padding-right:42px; }
+  .galaxy-options { padding:12px; }
+  .galaxy-options :is(select,input) { font-size:1rem; }
+  .collect .shop-fields { grid-template-columns:1fr; }
+}
+@media (max-width:380px) {
+  .galaxy-choice span { font-size:.83rem; }
+  .bag-lines > div { grid-template-columns:minmax(0,1fr) auto; }
+  .bag-lines .product-render { display:none; }
+}

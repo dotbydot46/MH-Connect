@@ -1,5 +1,6 @@
-import { products, models, repairPrices, privateApi } from './shop-data.mjs?v=20270101-shop2';
-import { money, availability, repairEstimate, printChoices, printEstimate, validPrint, matchesProduct, screenModels } from './shop-logic.mjs?v=20270101-shop2';
+import { makeEnquiryReference, repairReference, samsungRequest, screenIssue, modelCode } from './enquiry.mjs?v=20270101-galaxy1';
+import { products, models, repairPrices, privateApi } from './shop-data.mjs?v=20270101-galaxy1';
+import { money, availability, repairEstimate, printChoices, printEstimate, validPrint, matchesProduct, screenModels, galaxyModels } from './shop-logic.mjs?v=20270101-galaxy1';
 
 const $ = selector => document.querySelector(selector);
 const values = form => Object.fromEntries(new FormData(form));
@@ -19,13 +20,44 @@ const whatsapp = (service, lines) => {
   window.location.assign(chatLink(service, lines, '').href);
 };
 
+function setupGalaxy(form, panel) {
+  const { model_code: code, issue, model, network_variant: network, screen_type: display, frame_option: frame } = form.elements;
+  const options = panel.querySelector('[data-display-options]');
+  const clearDevice = () => {
+    code.value = '';
+    network.selectedIndex = display.selectedIndex = frame.selectedIndex = 0;
+    code.setCustomValidity('');
+  };
+  model.addEventListener('change', clearDevice);
+  function update(active) {
+    panel.hidden = panel.disabled = !active;
+    const screen = active && issue.value === screenIssue;
+    options.hidden = display.disabled = frame.disabled = !screen;
+    if (!screen) display.selectedIndex = frame.selectedIndex = 0;
+    const invalid = active && modelCode(code.value) === null;
+    code.setCustomValidity(invalid ? 'Enter an SM- model code or leave it blank. Do not enter an IMEI.' : '');
+    code.setAttribute('aria-invalid', String(invalid));
+    panel.querySelector('small').textContent = invalid
+      ? 'Use the SM- code only, e.g. SM-A155F. Leave blank if unsure.'
+      : hint;
+  }
+  const hint = panel.querySelector('small').textContent;
+  return { update, clearDevice };
+}
+
 function setupRepair(form) {
+  const galaxy = setupGalaxy(form, form.querySelector('.galaxy-options'));
+  const message = form.elements.message;
+  const originalHint = message.placeholder;
   const { brand, model, otherModel, visit } = form.elements;
   for (const name of Object.keys(models)) brand.add(new Option(name, name));
   const quick = chatLink('repair_quote', [], 'Ask for a quote on WhatsApp');
   quick.hidden = true;
   $('[data-repair-total]').after(quick);
   function refreshModels() {
+    galaxy.clearDevice();
+    form.elements.request_type.value = 'Fitted repair';
+    delete form.dataset.repairRef;
     model.length = 1;
     for (const name of models[brand.value] || []) model.add(new Option(name, name));
     if (brand.value) model.add(new Option('Other model', 'other'));
@@ -36,21 +68,31 @@ function setupRepair(form) {
     const custom = model.value === 'other';
     otherModel.closest('label').hidden = otherModel.disabled = !custom;
     otherModel.required = custom;
+    const samsung = brand.value === 'Samsung';
+    galaxy.update(samsung);
     const request = values(form);
+    const partOnly = request.request_type === 'Part only';
+    form.querySelector('[data-issue-label]').textContent = partOnly ? 'Which part do you need?' : 'What happened?';
+    message.placeholder = partOnly ? 'e.g. Black frame, for collection without fitting.' : originalHint;
+    form.querySelector('button[type=submit]').textContent = partOnly ? 'Request a parts quote' : 'Request quote or booking';
     const price = repairEstimate(repairPrices, request);
     $('[data-repair-total]').textContent = !request.model || !request.issue
       ? 'Choose a model and fault for an estimate.'
+      : samsung ? (partOnly ? 'Part only' : 'Fitted repair') + ' · We’ll confirm the part type, availability and price before you travel.'
       : price ? 'Estimated repair cost · ' + money(price) : 'Price on request · We’ll check parts and send a quote.';
-    quick.hidden = !request.model || !request.issue || (custom && !otherModel.value.trim());
+    quick.hidden = !request.model || !request.issue || (custom && !otherModel.value.trim()) || !form.elements.model_code.validity.valid;
     if (!quick.hidden) {
       const device = [request.brand === 'Other' ? '' : request.brand, custom ? otherModel.value.trim() : request.model].join(' ').trim();
-      quick.href = chatLink('repair_quote', ['Please quote for ' + device, request.issue, request.preference], '').href;
+      const lines = ['Please quote for ' + device, request.issue, request.preference];
+      if (samsung) lines.push('Reference: ' + repairReference(form), ...samsungRequest(request).lines);
+      quick.href = chatLink('repair_quote', lines, '').href;
     } else quick.removeAttribute('href');
     visit.min = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Europe/London'}).format(new Date());
     const sunday = visit.valueAsDate?.getUTCDay() === 0;
     visit.setCustomValidity(sunday ? 'The shop is closed on Sundays. Choose Monday to Saturday.' : '');
   }
   brand.addEventListener('change', refreshModels);
+  model.addEventListener('change', () => { delete form.dataset.repairRef; });
   form.addEventListener('change', refresh);
   form.addEventListener('input', refresh);
   form.addEventListener('reset', () => queueMicrotask(() => { refreshModels(); refresh(); }));
@@ -71,6 +113,7 @@ const advice = {
 
 function setupBag() {
   const lines = [];
+  let bagReference;
   const bag = $('.bag-dialog');
   const count = $('[data-count]');
   const checkout = $('[data-checkout]');
@@ -89,6 +132,7 @@ function setupBag() {
       row.querySelector('strong').textContent = line.qty + ' × ' + line.item.name;
       row.querySelector('p').textContent = line.note;
       row.querySelector('button').onclick = () => {
+        bagReference = undefined;
         lines.splice(lines.indexOf(line),1);
         drawBag();
       };
@@ -105,6 +149,7 @@ function setupBag() {
   $('[data-continue]').onclick = () => { bag.close(); location.hash = 'products'; };
   checkout.onclick = () => {
     if (lines.length) whatsapp('bag', ['Please check these items for collection in Croydon.',
+      'Reference: ' + (bagReference ||= makeEnquiryReference()),
       ...lines.map(({item,qty,note}) => qty + ' × ' + item.name + (note ? ' — ' + note : '')),
       'What would the total be and when could I collect?']);
   };
@@ -119,6 +164,7 @@ function setupBag() {
       if (matching) matching.qty += qty;
       else if (lines.length < 8) lines.push({item,qty,note});
       else return 'Your bag has eight lines. Please send this request before adding more.';
+      bagReference = undefined;
     }
   };
 }
@@ -131,12 +177,42 @@ function setupProducts() {
   const dialog = $('.collect');
   const form = $('#collect-form');
   const { quantity, details } = form.elements;
+  const detailHint = details.placeholder;
+  let selected, directReference;
   const fitLabel = document.createElement('label');
   fitLabel.textContent = 'Exact iPhone model';
   const fit = document.createElement('select');
   fitLabel.append(fit);
   quantity.closest('label').before(fitLabel);
-  let selected;
+  // Reuse the repair form options so the two entry points ask the same questions.
+  const panel = $('#repair-form .galaxy-options').cloneNode(true);
+  panel.querySelector('small').id = 'parts-code-hint';
+  panel.querySelector('[name=model_code]').setAttribute('aria-describedby', 'parts-code-hint');
+  const choices = document.createElement('div');
+  choices.className = 'shop-fields';
+  choices.innerHTML = '<label>Galaxy model<select name="model" required></select></label>' +
+    '<label>Part or fault<select name="issue" required></select></label>';
+  const custom = document.createElement('label');
+  custom.textContent = 'Exact phone model';
+  const other = document.createElement('input');
+  other.name = 'otherModel';
+  other.maxLength = 70;
+  other.required = true;
+  other.pattern = '.*\\S.*';
+  custom.append(other);
+  fitLabel.after(choices, custom, panel);
+  const { model, issue } = form.elements;
+  for (const option of $('#repair-issue').options) issue.add(option.cloneNode(true));
+  issue.options[0].text = 'Choose part';
+  const galaxy = setupGalaxy(form, panel);
+  function syncParts() {
+    const active = Boolean(selected.series);
+    choices.hidden = model.disabled = issue.disabled = !active;
+    custom.hidden = other.disabled = !active || model.value !== 'other';
+    galaxy.update(active);
+  }
+  form.addEventListener('input', () => { directReference = undefined; syncParts(); });
+  form.addEventListener('change', syncParts);
   let category = 'All';
   function subtotal() {
     $('[data-subtotal]').textContent = selected.price == null || !quantity.validity.valid
@@ -144,13 +220,25 @@ function setupProducts() {
   }
   function collect(product) {
     selected = product;
+    directReference = undefined;
     form.reset();
+    details.placeholder = product.series ? 'e.g. Frame colour or symptoms' : detailHint;
+    model.replaceChildren(new Option('Choose model', ''));
+    if (product.series) {
+      for (const name of galaxyModels(models.Samsung, product.series)) model.add(new Option(name, name));
+      model.add(new Option('Other model', 'other'));
+      form.elements.request_type.value = 'Part only';
+      if (category === 'Screens') issue.value = screenIssue;
+    }
+    syncParts();
     dialog.querySelector('.product-render').dataset.art = product.art;
     fitLabel.hidden = fit.disabled = !product.fit;
     fit.required = Boolean(product.fit);
     fit.replaceChildren(new Option('Choose your iPhone', ''));
     for (const model of screenModels(models.Apple, product.fit)) fit.add(new Option(model, model));
-    $('[data-advice]').textContent = product.fit
+    $('[data-advice]').textContent = product.series
+      ? 'Choose a part or fitted repair. We’ll check compatibility, part type, availability and price.'
+      : product.fit
       ? 'Choose your model. Tell us below if you need fitting. We’ll confirm compatibility, price and stock.'
       : product.advice || advice[product.art] || product.detail;
     quantity.max = product.stock > 0 ? Math.min(20, product.stock) : 20;
@@ -158,12 +246,16 @@ function setupProducts() {
     $('[data-summary]').textContent = [money(product.price), availability(product.stock)].join(' · ');
     subtotal();
     dialog.showModal();
+    dialog.scrollTop = 0;
   }
   quantity.addEventListener('input', subtotal);
   $('.shop-close').onclick = () => dialog.close();
   form.onsubmit = event => {
     event.preventDefault();
-    const note = [fit.value, details.value.trim()].filter(Boolean).join(' · ');
+    const parts = selected.series
+      ? [model.value === 'other' ? other.value.trim() : model.value, ...samsungRequest(values(form)).lines]
+      : [fit.value];
+    const note = [...parts, details.value.trim()].filter(Boolean).join(' · ');
     if (event.submitter?.name !== 'direct') {
       const error = bag.add(selected,quantity.valueAsNumber,note);
       if (error) { $('[data-subtotal]').textContent = error; return; }
@@ -172,12 +264,12 @@ function setupProducts() {
       return;
     }
     whatsapp('product', ['Please check the price and availability for collection in Croydon.',
-      quantity.value + ' × ' + selected.name, note, 'When could I collect?']);
+      'Reference: ' + (directReference ||= makeEnquiryReference()), quantity.value + ' × ' + selected.name, note, 'When could I collect?']);
   };
   function draw() {
     const query = search.value.trim().toLowerCase();
-    const items = products.filter(p => (category === 'All' || category === p.category)
-      && matchesProduct(p, query, models.Apple));
+    const items = products.filter(p => (category === 'All' || category === p.category || (category === 'Screens' && p.series))
+      && matchesProduct(p, query, models.Apple, models.Samsung));
     for (const button of filters.children) button.setAttribute('aria-pressed', button.textContent === category);
     $('#shop-count').textContent = items.length ? '' : 'No matches. Clear the search or ask us about another item.';
     if (!items.length) {

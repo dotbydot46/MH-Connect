@@ -21,7 +21,7 @@
   <link rel="icon" href="assets/photos/mh-connect-logo-160.png" />
   <link rel="apple-touch-icon" href="assets/photos/mh-connect-logo-160.png" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="site.css?v=20270101-premium" />
+  <link rel="stylesheet" href="site.css?v=20270101-galaxy1" />
   <link rel="canonical" href="https://mhconnect.uk/phone-repairs.html" />
   <meta property="og:url" content="https://mhconnect.uk/phone-repairs.html" />
   <script type="application/ld+json">
@@ -483,6 +483,28 @@
             <option value="Back glass or housing enquiry">Back glass or housing</option>
             <option value="Diagnostic enquiry">Other / diagnostics</option>
           </select></label>
+          <fieldset class="galaxy-options" hidden disabled>
+            <legend>Samsung parts &amp; fitting</legend>
+            <div class="galaxy-choice">
+              <label><input type="radio" name="request_type" value="Fitted repair" checked><span>Fitted repair</span></label>
+              <label><input type="radio" name="request_type" value="Part only"><span>Part only</span></label>
+            </div>
+            <div class="shop-fields">
+              <label>Model code (optional)<input name="model_code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. SM-A155F" maxlength="20" aria-describedby="model-code-hint"></label>
+              <label>Phone version<select name="network_variant">
+                <option>Not sure</option><option>4G</option><option>5G</option>
+              </select></label>
+            </div>
+            <small id="model-code-hint">Find the SM- code in Settings → About phone. Leave it blank if unsure. Please leave out your IMEI and serial number.</small>
+            <div class="shop-fields" data-display-options hidden>
+              <label>Screen type<select name="screen_type">
+                <option>Please advise</option><option>Samsung service pack</option><option>OLED</option><option>LCD</option>
+              </select></label>
+              <label>Screen frame<select name="frame_option">
+                <option>Please advise</option><option>With frame</option><option>Without frame</option>
+              </select></label>
+            </div>
+          </fieldset>
           <label>Preferred repair quality<select id="repair-preference" name="preference">
             <option value="Please recommend the best value option">Recommend the best value</option>
             <option value="Lowest suitable cost">Budget</option>
@@ -496,7 +518,7 @@
             <label>Phone number<input id="repair-phone" type="tel" name="phone" autocomplete="tel" required></label>
           </div>
           <label>Email (optional)<input id="repair-email" type="email" name="email" autocomplete="email"></label>
-          <label>What happened?<textarea id="repair-message" name="message" rows="2" minlength="8" placeholder="e.g. The screen is cracked and touch has stopped working." required></textarea></label>
+          <label><span data-issue-label>What happened?</span><textarea id="repair-message" name="message" rows="2" minlength="8" placeholder="e.g. The screen is cracked and touch has stopped working." required></textarea></label>
           <input class="hp-field" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
           <button class="btn btn-gold full" type="submit">Request quote or booking</button>
           <p class="form-status" data-repair-status role="status" aria-live="polite" aria-atomic="true" hidden></p>
@@ -585,7 +607,7 @@
     </div>
   </footer>
   <a class="floating-wa" href="https://wa.me/447337323727?text=Hi%20MH%20Connect%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noopener" aria-label="WhatsApp MH Connect"><i data-icon="whatsapp"></i>WhatsApp</a>
-  <script type="module" src="script.js?v=20270101-premium"></script>
-  <script type="module" src="shop.mjs?v=20270101-premium"></script>
+  <script type="module" src="script.js?v=20270101-galaxy1"></script>
+  <script type="module" src="shop.mjs?v=20270101-galaxy1"></script>
 </body>
 </html>

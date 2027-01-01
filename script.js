@@ -1,3 +1,5 @@
+import { makeEnquiryReference, repairReference, samsungRequest } from './enquiry.mjs?v=20270101-galaxy1';
+
 // One consistent line-icon system for all <i data-icon="..."> elements.
 const iconPaths = {
   pin: '<path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/>',
@@ -393,12 +395,6 @@ const fieldLabels = {
   email: "Email",
   message: "Message"
 };
-
-function makeEnquiryReference() {
-  const date = new Date().toISOString().slice(0, 10).replaceAll("-", "");
-  const random = Math.random().toString(36).slice(2, 8).toUpperCase();
-  return `MHC-${date}-${random}`;
-}
 
 function enquiryStatusElement(form) {
   let status = form.querySelector("[data-form-status], [data-repair-status]");
@@ -799,7 +795,9 @@ document.querySelectorAll("[data-repair-form]").forEach((form) => {
       return;
     }
 
-    const reference = makeEnquiryReference();
+    const reference = repairReference(form);
+    const samsung = samsungRequest(Object.fromEntries(data));
+    if (samsung.lines.length) details.message = samsung.lines.join("\n") + "\n" + details.message;
     if (value("visit")) details.message += "\nRequested visit (subject to confirmation): " + value("visit");
     const lines = repairHandoffLines(reference, details);
     const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
@@ -815,6 +813,7 @@ document.querySelectorAll("[data-repair-form]").forEach((form) => {
       device_model: details.model,
       preferred_date: value("visit"),
       repair_issue: details.issue,
+      ...samsung.fields,
       message: `Reference: ${reference}\n\n${details.message}\n\nRepair preference: ${details.preference}`,
       source: "website",
       reference,

@@ -101,3 +101,63 @@ test('screen enquiries use the requested range and keep OLED options separate', 
   assert.ok(!products.some(p => p.fit === 'oled' && matchesProduct(p,'iphone 7 oled',models.Apple)));
   assert.deepEqual(screenModels(models.Apple, undefined), []);
 });
+
+import { galaxyModels } from '../shop-logic.mjs';
+import { modelCode, repairReference, samsungRequest, screenIssue } from '../enquiry.mjs';
+
+test('Galaxy catalogue keeps families distinct and makes no price or stock claim', () => {
+  const parts = products.filter(p => p.series);
+  const finds = query => parts.filter(p => matchesProduct(p, query, models.Apple, models.Samsung)).map(p => p.series);
+  assert.deepEqual(finds('Samsung parts'), ['A','S']);
+  for (const product of parts) {
+    assert.equal(product.price, null);
+    assert.equal(product.stock, null);
+    for (const model of galaxyModels(models.Samsung, product.series)) {
+      assert.deepEqual(finds(model + ' screen'), [product.series], model);
+    }
+  }
+  for (const query of ['A15 4G','SM-A155F/DSN','A54 battery','galaxyA34']) assert.deepEqual(finds(query), ['A']);
+  for (const query of ['SM-S928B/DS','SM-G991B','S24 Ultra 5G','S20 FE']) assert.deepEqual(finds(query), ['S']);
+  assert.deepEqual(finds('iPhone OLED'), []);
+});
+
+test('model codes preserve suffixes, allow an unknown device and reject numeric identifiers', () => {
+  assert.equal(modelCode(' sm a155f/dsn '), 'SM-A155F/DSN');
+  assert.equal(modelCode('SMS928B/DS'), 'SM-S928B/DS');
+  assert.equal(modelCode('SM-G991B'), 'SM-G991B');
+  assert.equal(modelCode(''), '');
+  for (const invalid of ['SM-', '000000000000000', 'SM-A155F\nNote', 'name@example.test']) {
+    assert.equal(modelCode(invalid), null);
+  }
+});
+
+test('the same Samsung request yields structured choices and plain text without contact details', () => {
+  const input = {issue: screenIssue, request_type: 'Part only', model_code: 'sm-a155f', network_variant: '4G',
+    screen_type: 'LCD', frame_option:'Without frame', name:'Example', phone:'fixture', message:'Private notes'};
+  const {fields,lines} = samsungRequest(input);
+  assert.deepEqual(fields, {part_type:'Screen', request_type:'Part only', model_code:'SM-A155F',
+    network_variant:'4G', screen_type:'LCD', frame_option:'Without frame'});
+  const draft = lines.join('\n');
+  assert.match(draft,/part type, availability and price without fitting/);
+  for (const value of Object.values(fields)) assert.ok(draft.includes(value));
+  assert.doesNotMatch(draft,/Example|fixture|Private notes|£/);
+  const fitted = samsungRequest({...input, request_type:'Fitted repair', model_code:'', issue:'Charging port repair enquiry'});
+  assert.equal(fitted.fields.part_type, 'Charging port');
+  assert.ok(!('frame_option' in fitted.fields) && !('screen_type' in fitted.fields));
+  assert.match(fitted.lines.join('\n'), /Model code: Please check[\s\S]+including fitting/);
+  assert.deepEqual(samsungRequest({brand:'Apple'}), {fields:{}, lines:[]});
+});
+
+test('a generic repair rate cannot price a Samsung variant or a part-only request', () => {
+  const row = {brand:'Samsung',model:'Galaxy A15',issue:screenIssue,preference:'test',price:1};
+  for (const request_type of ['Fitted repair','Part only']) {
+    assert.equal(repairEstimate([row],{...row,request_type}),null);
+  }
+});
+
+test('one form draft and its retries share the public reference', () => {
+  const form = {dataset:{}};
+  const ref = repairReference(form);
+  assert.match(ref, /^MHC-\d{8}-[A-Z0-9]{6}$/);
+  assert.equal(repairReference(form),ref);
+});
