@@ -51,7 +51,7 @@ function renderPremiumIcons() {
   document.querySelectorAll('i[data-icon]').forEach((icon, index) => {
     const name = icon.dataset.icon;
     const path = iconPaths[name] || iconPaths.sparkle;
-    const compact = Boolean(icon.closest(".top-bar, .nav-links, .bag-toggle, .site-footer, .floating-wa, .socials, .service-page main"));
+    const compact = Boolean(icon.closest(".top-bar, .nav-links, .bag-toggle, .site-footer, .floating-wa, .socials, .page-home main, .service-page main"));
     icon.setAttribute('aria-hidden', 'true');
     if (compact) {
       icon.innerHTML = `<svg viewBox="0 0 24 24" focusable="false" role="img"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${path}</g></svg>`;
@@ -1262,3 +1262,70 @@ setInterval(updateOpenStatus, 60000);
 document.querySelectorAll("[data-shop-phone]").forEach((target) => {
   target.textContent = SHOP_PHONE_DISPLAY;
 });
+
+// Customers choose when to change the featured service. The first slide works without JS.
+function setupServiceGallery(hero) {
+  const copy = hero.querySelector('.feature-copy');
+  const controls = hero.querySelector('.feature-controls');
+  if (!copy || !controls) return;
+  const images = hero.querySelectorAll('.feature-photo');
+  const buttons = copy.querySelectorAll('.launch-buttons a');
+  const heading = copy.querySelector('h1');
+  const description = copy.querySelector('p');
+  const inShop = document.body.classList.contains('page-shop');
+  const url = key => (inShop ? '' : 'shop.html') + '#' + key;
+  const services = [
+    [heading.firstChild.textContent,heading.querySelector('span').textContent,description.textContent,
+      buttons[0].textContent.trim(),buttons[0].getAttribute('href'),buttons[1].textContent.trim(),buttons[1].getAttribute('href')],
+    ['Everyday tech.','Here in store.','Find a case that fits, a faster charger or your next pair of headphones. Check availability before you visit.',
+      'Shop products',url('products'),'Accessories','accessories.html'],
+    ['Local printing.','Easy pick-up.','Check the cost of your document before you visit. We also print photos, make copies and laminate in store.',
+      'Calculate price',url('print'),'Print services','printing.html'],
+    ['New battery.','Fresh strap.','Bring your watch to our Addiscombe counter for a new battery, a strap adjustment or a closer look at the fault.',
+      'Watch services','watches-jewellery.html','Visit us','contact.html']
+  ];
+  if (images.length !== services.length) return;
+  let current=0;
+  function moveBy(step) {
+    current=(current+step+services.length)%services.length;
+    const [title,accent,body,action,href,other,more]=services[current];
+    heading.firstChild.textContent=title;
+    heading.querySelector('span').textContent=accent;
+    description.textContent=body;
+    for(const [i,[label,to]] of [[action,href],[other,more]].entries()){
+      buttons[i].querySelector('span').textContent=label;
+      buttons[i].setAttribute('href',to);
+    }
+    buttons[1].querySelector('svg').style.display=current?'none':'';
+    images.forEach((img,i)=>{
+      img.classList.toggle('shown',i===current);
+      img.setAttribute('aria-hidden',String(i!==current));
+    });
+    controls.querySelector('.slide-number').textContent=String(current+1).padStart(2,'0');
+    controls.querySelectorAll('i').forEach((line,i)=>line.classList.toggle('selected',i===current));
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      copy.animate([{opacity:.5,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:250,easing:'ease-out'});
+    }
+  }
+  for (const button of controls.querySelectorAll('button')) {
+    button.addEventListener('click',()=>moveBy(Number(button.dataset.slide)));
+  }
+  controls.addEventListener('keydown',event=>{
+    if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
+    event.preventDefault();
+    moveBy(event.key==='ArrowLeft'?-1:1);
+  });
+  let start;
+  hero.addEventListener('touchstart',e=>{
+    start = e.touches.length===1 && !e.target.closest('a,button') ? e.touches[0] : null;
+  },{passive:true});
+  hero.addEventListener('touchend',e=>{
+    if (!start || e.touches.length) return;
+    const dx=e.changedTouches[0].clientX-start.clientX;
+    const dy=e.changedTouches[0].clientY-start.clientY;
+    start=null;
+    if (Math.abs(dx)>65 && Math.abs(dy)<Math.abs(dx)*.45) moveBy(dx<0?1:-1);
+  },{passive:true});
+  controls.hidden=false;
+}
+document.querySelectorAll('.launch').forEach(setupServiceGallery);

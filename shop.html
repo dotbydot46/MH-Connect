@@ -21,7 +21,7 @@
   <link rel="icon" href="assets/photos/mh-connect-logo-160.png" />
   <link rel="apple-touch-icon" href="assets/photos/mh-connect-logo-160.png" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="site.css?v=20270101-premium" />
+  <link rel="stylesheet" href="site.css?v=20270101-studio1" />
   <link rel="canonical" href="https://mhconnect.uk/shop.html" />
   <meta property="og:url" content="https://mhconnect.uk/shop.html" />
 </head>
@@ -69,17 +69,19 @@
   <main id="main">
     <!-- store:start -->
     <div class="store-intro">
-      <section class="launch container" aria-labelledby="home-title">
+      <section class="launch container" aria-label="Featured services" aria-roledescription="carousel">
         <div class="launch-text">
           <a class="store-location" href="contact.html">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg>
             Addiscombe, Croydon
           </a>
+          <div class="feature-copy" aria-live="polite" aria-atomic="true">
           <h1 id="home-title">Phone repairs.<br><span>Made simple.</span></h1>
           <p>Get a repair quote, shop for tech or order prints for collection at 59 Lower Addiscombe Road.</p>
           <div class="launch-buttons">
-            <a class="store-btn" href="#repair">Get a repair quote <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
-            <a class="store-btn secondary" href="#products"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l1 14H3Zm4 2V6a4 4 0 0 1 8 0v3"/></svg>Shop products</a>
+            <a class="store-btn" href="#repair"><span>Get a repair quote</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+            <a class="store-btn secondary" href="#products"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l1 14H3Zm4 2V6a4 4 0 0 1 8 0v3"/></svg><span>Shop products</span></a>
+          </div>
           </div>
           <div class="launch-info">
             <a href="tel:+447337323727"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h4l2 5-3 2a16 16 0 0 0 7 7l2-3 5 2v4q0 2-3 1C10 20 4 14 3 6q-1-3 1-3Z"/></svg>07337 323727</a>
@@ -87,7 +89,17 @@
           </div>
         </div>
         <div class="launch-image">
-          <img src="assets/shop/phone.webp" width="1536" height="1024" fetchpriority="high" alt="Illustration of the screen, electronics and frame of a smartphone">
+          <img class="feature-photo shown" src="assets/editorial/workbench.webp" width="1536" height="1024" fetchpriority="high" alt="A technician working on the internals of a phone">
+          <img class="feature-photo" src="assets/editorial/listening.webp" width="1536" height="1024" fetchpriority="low" loading="lazy" aria-hidden="true" alt="Over-ear headphones and a phone in a textured protective case">
+          <img class="feature-photo" src="assets/editorial/printing.webp" width="1536" height="1024" fetchpriority="low" loading="lazy" aria-hidden="true" alt="A colour photograph of Tower Bridge emerging from a printer">
+          <img class="feature-photo" src="assets/editorial/watchmaker.webp" width="1536" height="1024" fetchpriority="low" loading="lazy" aria-hidden="true" alt="A watch battery being fitted with precision tweezers">
+        </div>
+        <div class="feature-controls" hidden>
+          <span class="slide-number" aria-hidden="true">01</span>
+          <span class="slide-lines" aria-hidden="true"><i class="selected"></i><i></i><i></i><i></i></span>
+          <span aria-hidden="true">04</span>
+          <button type="button" aria-label="Previous service" data-slide="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></button>
+          <button type="button" aria-label="Next service" data-slide="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5 7 7-7 7"/></svg></button>
         </div>
       </section>
       <nav class="service-rail container" aria-label="Quick services">
@@ -125,7 +137,7 @@
         <div class="shop-filters" aria-label="Product categories" role="group"></div>
         <p class="shop-note" role="status" id="shop-count"></p>
         <div class="shop-grid"></div>
-        <p class="shop-note">Illustrations show the range. We’ll confirm the exact item, price and collection time on WhatsApp before you travel.</p>
+        <p class="shop-note">Product images are illustrative. We’ll confirm the exact item, price and collection time on WhatsApp before you travel.</p>
         <dialog class="collect store-dialog" aria-labelledby="collect-title">
           <div class="detail-shot"><div class="product-render" aria-hidden="true"></div></div>
           <form class="enquiry-panel" id="collect-form" method="dialog">
@@ -158,7 +170,7 @@
           <p class="shop-kicker">Repair service</p>
           <h2>Let’s fix your <span>phone.</span></h2>
           <p>Check your options and request a date. We’ll confirm the price, parts and time before you travel.</p>
-          <img src="assets/shop/phone.webp" width="1536" height="1024" alt="">
+          <img src="assets/services/repair.webp" loading="lazy" width="1536" height="1024" alt="">
           <a href="phone-repairs.html">Explore repair options →</a>
         </div>
         <form class="enquiry-panel" id="repair-form" data-repair-form data-form-title="Phone repair enquiry" method="post">
@@ -203,7 +215,7 @@
           <p class="shop-kicker">Document services</p>
           <h2>Print &amp; collect<span>.</span></h2>
           <p>Choose your options for an instant estimate. We’ll confirm the final price and pickup time.</p>
-          <div class="product-render" data-art="printer" aria-hidden="true"></div>
+          <img src="assets/editorial/printing.webp" width="1536" height="1024" loading="lazy" alt="">
           <div class="print-rates"><span>A4 black &amp; white<strong>50p per page</strong></span><span>A4 colour<strong>£1 per page</strong></span></div>
           <a href="printing.html#prices-title">View all print prices →</a>
         </div>
@@ -234,6 +246,7 @@
           <p class="shop-kicker">Customer service</p>
           <h2>Track my <span>repair.</span></h2>
           <p>Find out what’s happening with your device and when it’s ready for collection.</p>
+          <img src="assets/editorial/workbench.webp" width="1536" height="1024" loading="lazy" alt="">
         </div>
         <div class="enquiry-panel">
           <form id="track-form" method="post" autocomplete="off" hidden>
@@ -255,7 +268,7 @@
           <p class="shop-kicker">Device valuation</p>
           <h2>Sell or <span>trade in.</span></h2>
           <p>Tell us about your phone for an initial valuation. We’ll inspect it in Croydon before making a final offer.</p>
-          <div class="product-render" data-art="phone" aria-hidden="true"></div>
+          <img src="assets/services/care.webp" width="1536" height="1024" loading="lazy" alt="">
         </div>
         <form class="enquiry-panel" id="trade-form" method="post">
           <ol class="progress-steps trade-steps"><li>Device</li><li>Condition</li><li>Review</li></ol>
@@ -345,7 +358,7 @@
     </div>
   </footer>
   <a class="floating-wa" href="https://wa.me/447337323727?text=Hi%20MH%20Connect%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noopener" aria-label="WhatsApp MH Connect"><i data-icon="whatsapp"></i>WhatsApp</a>
-  <script type="module" src="script.js?v=20270101-premium"></script>
-  <script type="module" src="shop.mjs?v=20270101-premium"></script>
+  <script type="module" src="script.js?v=20270101-studio1"></script>
+  <script type="module" src="shop.mjs?v=20270101-studio1"></script>
 </body>
 </html>
