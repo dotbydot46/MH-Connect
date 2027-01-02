@@ -21,7 +21,7 @@
   <link rel="icon" href="assets/photos/mh-connect-logo-160.png" />
   <link rel="apple-touch-icon" href="assets/photos/mh-connect-logo-160.png" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="site.css?v=20270101-premium" />
+  <link rel="stylesheet" href="site.css?v=20270102-v81" />
   <link rel="canonical" href="https://mhconnect.uk/shop.html" />
   <meta property="og:url" content="https://mhconnect.uk/shop.html" />
 </head>
@@ -200,32 +200,56 @@
       </section>
       <section data-panel="print" hidden>
         <div class="shop-intro print-intro">
-          <p class="shop-kicker">Document services</p>
+          <p class="shop-kicker">Express printing</p>
           <h2>Print &amp; collect<span>.</span></h2>
-          <p>Choose your options for an instant estimate. We’ll confirm the final price and pickup time.</p>
+          <p>Check your estimate, send your file and wait for our reply before collecting at 59 Lower Addiscombe Road, Croydon CR0 6PQ.</p>
           <div class="product-render" data-art="printer" aria-hidden="true"></div>
-          <div class="print-rates"><span>A4 black &amp; white<strong>50p per page</strong></span><span>A4 colour<strong>£1 per page</strong></span></div>
+          <div class="print-rates"><span>A4 B&amp;W · single side<strong>50p · 40p for 10+</strong></span><span>A4 colour · single side<strong>£1 · 80p for 10+</strong></span></div>
           <a href="printing.html#prices-title">View all print prices →</a>
         </div>
         <form class="enquiry-panel" id="print-form" method="post">
-          <h3>Print options</h3>
+          <h3>Set up your print</h3>
           <div class="shop-fields">
             <label>Paper size<select name="size"></select></label>
             <label>Colour<select name="colour"></select></label>
-            <label>Pages per document<input type="number" name="pages" min="1" max="500" value="1" required></label>
+            <label>Pages in your file<input type="number" name="pages" min="1" max="500" value="1" required></label>
             <label>Copies<input type="number" name="copies" min="1" max="500" value="1" required></label>
             <label>Print sides<select name="sides"></select></label>
             <label>Finishing<select name="finish"></select></label>
           </div>
-          <output class="shop-total" data-print-total aria-live="polite"></output>
-          <p>Single-sided A4 gets the 10-page rate across all copies. Each double-sided copy starts on a fresh sheet. An odd last page costs the single rate.</p>
+          <label data-manual-only>Preferred collection
+            <select name="collection">
+              <option>Earliest available</option>
+              <option>Today if possible</option>
+              <option>Tomorrow if possible</option>
+              <option>Arrange a time with me</option>
+            </select>
+          </label>
+          <div class="print-ticket" aria-live="polite" aria-atomic="true">
+            <div data-manual-only data-breakdown>
+              <div><span data-sheet-count></span><strong data-base-cost></strong></div>
+              <div data-extra-line hidden><span>Finishing</span><strong data-extra-cost></strong></div>
+            </div>
+            <div class="print-sum"><span data-manual-only>Estimate</span><output data-print-total></output></div>
+            <small data-rate-note data-manual-only></small>
+          </div>
           <fieldset hidden disabled id="pdf-options">
             <label>PDF document (up to 10 MB)<input name="pdf" type="file" accept="application/pdf,.pdf" required></label>
             <label>Phone number for collection<input name="phone" type="tel" autocomplete="tel" maxlength="22" required></label>
             <p>Upload only documents you have permission to share. Files are removed from the upload service within 24 hours. <a href="privacy.html">Privacy notice</a></p>
           </fieldset>
-          <p data-print-manual>Online upload is unavailable. Send just the print settings on WhatsApp and bring your file to the shop.</p>
-          <button class="btn btn-gold full" type="submit">Ask on WhatsApp</button>
+          <p data-manual-only data-print-manual>Open a draft, attach your file in WhatsApp or email, then press Send. PDF works best. You can also bring your file to the shop.</p>
+          <div data-print-actions>
+            <button class="btn btn-gold full" type="submit">Open WhatsApp draft</button>
+            <div data-manual-only class="print-alternatives">
+              <a class="btn btn-outline" data-email-print>Email draft</a>
+              <button type="button" class="btn btn-outline" data-copy-print>Copy request</button>
+            </div>
+            <details data-manual-only>
+              <summary>Preview your request</summary>
+              <textarea data-draft rows="8" readonly aria-label="Print request message"></textarea>
+            </details>
+          </div>
           <p role="status"></p>
         </form>
       </section>
@@ -345,7 +369,7 @@
     </div>
   </footer>
   <a class="floating-wa" href="https://wa.me/447337323727?text=Hi%20MH%20Connect%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noopener" aria-label="WhatsApp MH Connect"><i data-icon="whatsapp"></i>WhatsApp</a>
-  <script type="module" src="script.js?v=20270101-premium"></script>
-  <script type="module" src="shop.mjs?v=20270101-premium"></script>
+  <script type="module" src="script.js?v=20270102-v81"></script>
+  <script type="module" src="shop.mjs?v=20270102-v81"></script>
 </body>
 </html>

@@ -13,7 +13,7 @@
 const CONFIG = Object.freeze({
   SPREADSHEET_ID: "PASTE_PRIVATE_SHEET_ID_HERE",
   SHEET_NAME: "Website Leads",
-  OWNER_EMAIL: "info@mhconnect.uk",
+  OWNER_EMAIL: "", // Staff alerts are opt-in via Script Properties.
   ALLOWED_PAGE_PREFIX: "/MH-Connect/"
 });
 
@@ -34,11 +34,14 @@ const HEADERS = [
   "Source page",
   "Last updated",
   "Next follow-up",
-  "Notes"
+  "Notes",
+  "Approved price (£)",
+  "Reply draft"
 ];
 
 const LEAD_STATUSES = [
   "New",
+  "Awaiting supplier",
   "Quoted",
   "Booked",
   "Waiting for part",
@@ -53,6 +56,7 @@ function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu("MH Connect")
     .addItem("Set up lead sheet", "setupLeadSheet")
+    .addItem("Prepare selected quote", "prepareQuote")
     .addItem("Send follow-up digest", "sendDailyLeadDigest")
     .addItem("Create daily digest", "createDailyDigestTrigger")
     .addToUi();
@@ -69,6 +73,7 @@ function doPost(event) {
     enforceSpamGuards_(payload);
 
     const sheet = getLeadSheet_();
+    if (sheet.getRange(1, 1, 1, HEADERS.length).getValues()[0].some((v,i) => v !== HEADERS[i])) throw new Error("Check schema");
     const lock = LockService.getScriptLock();
     lock.waitLock(10000);
 
@@ -77,17 +82,18 @@ function doPost(event) {
         return jsonResponse_({ ok: true, duplicate: true, reference: payload.reference });
       }
 
+      enforceRateLimits_(payload);
       const details = payload.details || {};
       const now = new Date();
       sheet.appendRow([
-        safeCell_(payload.createdAt || now.toISOString()),
+        now,
         safeCell_(payload.reference),
         "New",
         safeCell_(payload.enquiryType),
         safeCell_(details.name),
         safeCell_(details.service),
         safeCell_(details.model || details.device || details.item),
-        safeCell_(details.issue || details.message),
+        safeCell_([details.issue, details.message, details.visit && "Visit requested " + details.visit, details.warranty_id].filter(Boolean).join("\n")),
         safeCell_(details.quantity),
         safeCell_(details.preference),
         safeCell_([details.contact_method, details.phone, details.email].filter(Boolean).join(" · ")),
@@ -96,13 +102,15 @@ function doPost(event) {
         "",
         ""
       ]);
+      SpreadsheetApp.flush();
+      try { alertStaff_(payload.reference); } catch { console.warn("Alert unavailable"); }
     } finally {
       lock.releaseLock();
     }
 
     return jsonResponse_({ ok: true, reference: payload.reference });
   } catch (error) {
-    console.error(error);
+    console.warn("Enquiry rejected or unavailable");
     return jsonResponse_({ ok: false, error: "Invalid enquiry" });
   }
 }
@@ -119,6 +127,7 @@ function setupLeadSheet() {
   );
 
   const sheet = getLeadSheet_(spreadsheet);
+  if (sheet.getLastRow() && sheet.getRange(1, 1, 1, HEADERS.length).getValues()[0].some((v,i) => v !== HEADERS[i] && (i < 15 || v))) throw new Error("Check existing columns before setup");
   sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
   sheet.setFrozenRows(1);
   sheet.getRange(1, 1, 1, HEADERS.length)
@@ -134,22 +143,25 @@ function setupLeadSheet() {
   sheet.autoResizeColumns(1, HEADERS.length);
   sheet.setColumnWidth(8, 340);
   sheet.setColumnWidth(15, 280);
+  sheet.setColumnWidth(17, 400);
 }
 
 function sendDailyLeadDigest() {
   const sheet = getLeadSheet_();
   if (sheet.getLastRow() < 2) return;
 
-  const values = sheet.getRange(2, 1, sheet.getLastRow() - 1, HEADERS.length).getDisplayValues();
-  const active = values.filter(row => ["New", "Quoted", "Booked", "Waiting for part", "Ready"].includes(row[2]));
+  const email = staffEmail_();
+  if (!email || !MailApp.getRemainingDailyQuota()) return;
+  const values = sheet.getRange(2, 1, sheet.getLastRow() - 1, HEADERS.length).getValues();
+  const active = values.filter(row => due_(row, new Date()));
   if (!active.length) return;
 
   const lines = active.slice(0, 40).map(row =>
-    `${row[1]} | ${row[2]} | ${row[3]} | ${row[4] || "No name"}${row[13] ? ` | Follow up: ${row[13]}` : ""}`
+    `${row[1]} | ${row[2]}`
   );
 
   MailApp.sendEmail({
-    to: CONFIG.OWNER_EMAIL,
+    to: email,
     subject: `MH Connect follow-up list — ${active.length} active lead${active.length === 1 ? "" : "s"}`,
     body: [
       "Active website enquiries requiring attention:",
@@ -169,6 +181,7 @@ function createDailyDigestTrigger() {
   ScriptApp.newTrigger("sendDailyLeadDigest")
     .timeBased()
     .everyDays(1)
+    .inTimezone("Europe/London")
     .atHour(9)
     .create();
 }
@@ -183,7 +196,9 @@ function getLeadSheet_(spreadsheetOverride) {
     : null);
 
   if (!spreadsheet) throw new Error("Run setupLeadSheet once before using the web app.");
-  return spreadsheet.getSheetByName(CONFIG.SHEET_NAME) || spreadsheet.insertSheet(CONFIG.SHEET_NAME);
+  const sheet = spreadsheet.getSheetByName(CONFIG.SHEET_NAME);
+  if (!sheet && !spreadsheetOverride) throw new Error("Run setupLeadSheet first");
+  return sheet || spreadsheet.insertSheet(CONFIG.SHEET_NAME);
 }
 
 function validatePayload_(payload) {
@@ -197,6 +212,8 @@ function validatePayload_(payload) {
   if (name && (name.length < 2 || name.length > 80 || /https?:|www\./i.test(name))) {
     throw new Error("Invalid name");
   }
+  if (!String(payload.enquiryType || "").trim() || !Object.values(details).some(v => String(v || "").trim())) throw new Error("Empty enquiry");
+  if (payload.enquiryType === "Phone repair enquiry" && !["model","issue","name","phone","message"].every(k => String(details[k] || "").trim())) throw new Error("Incomplete repair");
   if (String(details.message || "").length > 2000) throw new Error("Message too long");
   if (String(details.phone || "").replace(/\D/g, "").length > 15) throw new Error("Invalid phone");
   if (details.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(details.email).trim())) {
@@ -216,6 +233,9 @@ function enforceSpamGuards_(payload) {
     throw new Error("Submitted too quickly");
   }
 
+}
+
+function enforceRateLimits_(payload) {
   const cache = CacheService.getScriptCache();
   const minuteKey = "burst:" + Math.floor(Date.now() / 60000);
   const burst = Number(cache.get(minuteKey) || 0) + 1;
@@ -255,7 +275,7 @@ function referenceExists_(sheet, reference) {
 }
 
 function safeCell_(value) {
-  const text = String(value || "").trim().slice(0, 2000);
+  const text = String(value || "").trim().slice(0, 4000);
   return /^[=+\-@]/.test(text) ? `'${text}` : text;
 }
 
@@ -263,4 +283,50 @@ function jsonResponse_(value) {
   return ContentService
     .createTextOutput(JSON.stringify(value))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+function staffEmail_() {
+  return PropertiesService.getScriptProperties().getProperty("STAFF_EMAIL") || CONFIG.OWNER_EMAIL;
+}
+
+function alertStaff_(reference) {
+  const email = staffEmail_();
+  if (!email || MailApp.getRemainingDailyQuota() <= 5) return;
+  const cache = CacheService.getScriptCache();
+  if (cache.get("staff-alert")) return;
+  MailApp.sendEmail(email, "MH Connect | New website enquiry", reference + "\nCheck Website Leads for this and other new enquiries. Alerts are grouped for 15 minutes.");
+  cache.put("staff-alert", "1", 900);
+}
+
+function due_(row, now) {
+  if (!["New","Awaiting supplier","Quoted","Booked","Waiting for part","In progress","Ready"].includes(row[2])) return false;
+  const date = row[13];
+  const day = d => Utilities.formatDate(d, "Europe/London", "yyyy-MM-dd");
+  return !(date instanceof Date) || day(date) <= day(now);
+}
+
+function onEdit(e) {
+  const range = e.range;
+  const sheet = range.getSheet();
+  if (sheet.getName() !== CONFIG.SHEET_NAME || range.getLastRow() < 2) return;
+  const first = Math.max(2, range.getRow());
+  const count = range.getLastRow() - first + 1;
+  sheet.getRange(first, 13, count, 1).setValue(new Date());
+  if (range.getColumn() <= 16) sheet.getRange(first, 17, count, 1).clearContent();
+}
+
+function quoteText_(ref, price) {
+  if (!/^MHC-\d{8}-[A-Z0-9]{6}$/.test(ref) || !Number.isFinite(price) || price <= 0 ||
+      Math.abs(Math.round(price * 100) - price * 100) > 0.000001) throw new Error("Select a valid enquiry and enter the approved price in pounds.");
+  return "Hi, thanks for contacting MH Connect. Our quote for " + ref + " is £" + price.toFixed(2) +
+    ". Would you like to go ahead? We’ll confirm availability and timing before you visit.";
+}
+
+function prepareQuote() {
+  const selection = SpreadsheetApp.getActiveRange();
+  const sheet = selection.getSheet();
+  const row = selection.getRow();
+  if (sheet.getName() !== CONFIG.SHEET_NAME || row < 2 || selection.getNumRows() !== 1) throw new Error("Select one Website Leads row.");
+  const values = sheet.getRange(row, 1, 1, HEADERS.length).getValues()[0];
+  sheet.getRange(row, 17).setValue(quoteText_(values[1], values[15]));
 }
