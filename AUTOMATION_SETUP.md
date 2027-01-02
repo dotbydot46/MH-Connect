@@ -1,45 +1,18 @@
-# MH Connect enquiry automation
+# V6 website enquiries
 
-The website creates a unique reference, adds the enquiry to the private MH Connect lead Sheet and opens a structured WhatsApp message without asking the customer to complete a second form.
+The web forms share one Google Apps Script collector. Direct WhatsApp links and the file-free shop calculator open drafts only. No n8n subscription or paid messaging API is required.
 
-## Recommended flow
+## Before release
 
-1. A customer completes a short service form.
-2. The website creates an `MHC-YYYYMMDD-XXXXXX` reference.
-3. WhatsApp opens with the service details and reference.
-4. A matching draft lead is added to the `Website Leads` sheet.
-5. Staff update the lead through `New → Quoted → Booked → In progress → Ready → Collected → Review requested`.
-6. A daily email lists active enquiries that still need attention.
+1. Use a private MH Connect spreadsheet. Keep staging separate from real customers. In Extensions → Apps Script, install automation/google-apps-script.gs in a dedicated bound project. Back up any previous code first.
+2. Run setupLeadSheet as the shop account. Check Website Leads columns A–Q. The spreadsheet ID stays in Script Properties.
+3. Deploy a versioned web app running as the owner with access for public form submissions. Keep spreadsheet sharing restricted. Use the deployed /exec URL in LEAD_CAPTURE_ENDPOINT in script.js only after checking the destination. Empty means direct contact fallback only.
+4. Run node tests/v6-leads.mjs. Submit a synthetic repair and a printing enquiry on a staging page. Verify matching references and one row per reference. Test an offline submission and direct WhatsApp fallback. Never deploy the website with an empty endpoint or an unverified tracker.
+5. Only after shop approval set STAFF_EMAIL in Script Properties to the internal inbox. New lead alerts contain a reference only, grouped by a 15 minute cooldown. Check the sheet for all entries. For reminders run createDailyDigestTrigger once. It runs in the 9 am London hour. Clear STAFF_EMAIL to stop email. Remove the scheduled trigger when unused.
 
-## Reconnect or replace the private Google Sheet
+## At the counter
 
-1. Create a private Google Sheet for MH Connect leads.
-2. Open **Extensions → Apps Script** from that Sheet.
-3. Replace the editor contents with `automation/google-apps-script.gs`.
-4. Leave `SPREADSHEET_ID` unchanged. The setup function securely records the bound Sheet ID for the web app.
-5. Run `setupLeadSheet` once and approve the requested permissions.
-6. Use **Deploy → New deployment → Web app**. Run as the owner and choose the narrowest access setting that still accepts public website submissions.
-7. If the deployment URL changes, replace `LEAD_CAPTURE_ENDPOINT` near the top of `script.js`.
-8. Submit one test enquiry and confirm the website reference matches the new Sheet row.
-9. Run `createDailyDigestTrigger` only if the 9 AM follow-up email is wanted.
-
-The deployed collector validates the original `/MH-Connect/` source prefix. `getLeadSourcePage()` in `script.js` preserves that value when the site is served from the custom domain, so the existing deployment URL keeps working. If the collector is later changed to accept root-domain paths directly, create a new Apps Script deployment version and submit a test enquiry before removing this compatibility mapping.
-
-## Manual follow-up after this reliability update
-
-The website changes work with the current live Google Sheet deployment. Extra payload fields such as `formStartedAt` are ignored until Apps Script is updated.
-
-To turn on the server-side spam guards:
-
-1. Open the private MH Connect Leads Sheet.
-2. Open **Extensions → Apps Script**.
-3. Replace the script with the latest `automation/google-apps-script.gs`.
-4. Use **Deploy → Manage deployments → Edit → New version → Deploy**. Keep the existing web app URL if it is unchanged.
-5. Submit one real test enquiry and confirm the Sheet still receives the `MHC-…` reference.
-
-Until that redeploy, client-side honeypot, timing, validation and cooldown checks still run. The live collector continues to accept the existing payload shape.
-
-Repair enquiries go to n8n, not the Google Sheet. The website now sends `reference` and `enquiry_reference`, and also puts the same `MHC-…` value at the top of `message` so the current workflow can keep working without a mapping change. If you want n8n to reject bursts or incomplete payloads, add a Rate Limit or IF validation node on `repair-lead-capture`. That n8n edit is optional and is not required for the website update.
+Check the matching reference before replying. A WhatsApp draft does not confirm the customer pressed Send. Update status in C and set a follow-up date in N. Active rows with a blank or due date appear in the digest. Use real date cells. Keep notes in O. Enter an approved selling price in pounds in P, select that row, then choose MH Connect → Prepare selected quote. Review Q and paste into the correct chat manually. Mark Quoted only after sending. Editing the row clears old drafts. No automatic customer or supplier messages.
 
 ## Data and safety rules
 

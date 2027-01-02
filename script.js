@@ -242,8 +242,7 @@ const FIELD_LIMITS = {
 };
 
 // Private Google Apps Script endpoint for the MH Connect lead tracker.
-const LEAD_CAPTURE_ENDPOINT = "https://script.google.com/macros/s/AKfycbwMKv28QJQCA-6jUWLcPS73Apn-LGvD1Eob5TTqXtqPVy3i2tgDwWAb_9n2Ol0aWH1w/exec";
-const REPAIR_LEAD_ENDPOINT = "https://mhconnect.app.n8n.cloud/webhook/repair-lead-capture";
+const LEAD_CAPTURE_ENDPOINT = ""; // Set only after verifying the V6 deployment and destination.
 
 const menuToggle = document.querySelector("[data-menu-toggle]");
 const navLinks = document.querySelector("[data-nav-links]");
@@ -396,7 +395,7 @@ const fieldLabels = {
 
 function makeEnquiryReference() {
   const date = new Date().toISOString().slice(0, 10).replaceAll("-", "");
-  const random = Math.random().toString(36).slice(2, 8).toUpperCase();
+  const random = crypto.getRandomValues(new Uint32Array(1))[0].toString(36).padStart(6, "0").slice(-6).toUpperCase();
   return `MHC-${date}-${random}`;
 }
 
@@ -588,8 +587,8 @@ function enquiryMailto(reference, lines) {
 
 function leadCaptureSummary(capture) {
   if (capture?.confirmed) return "MH Connect has received the enquiry record.";
-  if (capture?.sent) return "The details were sent to MH Connect, but this page cannot confirm the lead-sheet update.";
-  return "The lead tracker could not be reached from this page.";
+  if (capture?.sent) return "We couldn’t confirm receipt. Please send the prepared message.";
+  return "Please contact the shop directly using the options below.";
 }
 
 function buildEnquiryLines(title, reference, details) {
@@ -613,17 +612,6 @@ function collectFormDetails(formData) {
     if (cleaned) details[key] = cleaned;
   }
   return details;
-}
-
-function leadDetailsForSheet(details) {
-  const copy = { ...details };
-  const extras = [copy.phone, copy.email].filter(Boolean);
-  if (extras.length) {
-    // The live lead sheet stores contact method, so keep the number or email visible
-    // even before the Apps Script collector is redeployed.
-    copy.contact_method = [copy.contact_method, ...extras].filter(Boolean).join(" · ");
-  }
-  return copy;
 }
 
 function syncContactFormMethod(form) {
@@ -701,10 +689,10 @@ async function captureEnquiryRecord(payload) {
     if (response.ok) {
       try {
         const data = await response.json();
-        if (data && data.ok) {
+        if (data?.ok === true && data.reference === payload.reference) {
           return { sent: true, confirmed: true, duplicate: Boolean(data.duplicate) };
         }
-        return { sent: true, confirmed: false, rejected: true };
+        return { sent: false, confirmed: false, rejected: true };
       } catch {
         return { sent: true, confirmed: false };
       }
@@ -767,7 +755,7 @@ function repairHandoffLines(reference, values) {
   ].filter((line, index, lines) => line || lines[index - 1] !== "");
 }
 
-// Repair enquiries use a confirmed n8n response rather than the WhatsApp flow.
+// Only a matching receipt from the private tracker confirms a repair.
 document.querySelectorAll("[data-repair-form]").forEach((form) => {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -800,25 +788,14 @@ document.querySelectorAll("[data-repair-form]").forEach((form) => {
     }
 
     const reference = makeEnquiryReference();
+    const originalMessage = details.message;
     if (value("visit")) details.message += "\nRequested visit (subject to confirmation): " + value("visit");
     const lines = repairHandoffLines(reference, details);
     const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
     const mailtoUrl = enquiryMailto(reference, lines);
 
-    // URL-encoded fields are parsed into n8n's body without a CORS preflight.
-    // Extra reference fields stay backward compatible; the message also carries
-    // the MHC reference so existing workflows still see it.
-    const payload = new URLSearchParams({
-      customer_name: details.name,
-      phone_number: details.phone,
-      email: details.email,
-      device_model: details.model,
-      preferred_date: value("visit"),
-      repair_issue: details.issue,
-      message: `Reference: ${reference}\n\n${details.message}\n\nRepair preference: ${details.preference}`,
-      source: "website",
-      reference,
-      enquiry_reference: reference
+    const payload = buildLeadPayload(form, "Phone repair enquiry", reference, {
+      ...details, message: originalMessage, service: "Phone repair", contact_method: "Phone", visit: value("visit")
     });
 
     setFormBusy(form, true);
@@ -826,11 +803,8 @@ document.querySelectorAll("[data-repair-form]").forEach((form) => {
     hideEnquiryFallback(form);
 
     try {
-      const response = await fetchWithTimeout(REPAIR_LEAD_ENDPOINT, {
-        method: "POST",
-        body: payload
-      }, 20000);
-      if (!response.ok) throw new Error(`Repair submission failed: ${response.status}`);
+      const result = await captureEnquiryRecord(payload);
+      if (!result.confirmed) throw new Error("Receipt unavailable");
       showEnquiryStatus(
         form,
         reference,
@@ -988,7 +962,7 @@ document.querySelectorAll("[data-contact-form]").forEach((form) => {
     const lines = buildEnquiryLines(title, reference, details);
     const mailtoUrl = enquiryMailto(reference, lines);
     const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
-    const leadPayload = buildLeadPayload(form, title, reference, leadDetailsForSheet(details));
+    const leadPayload = buildLeadPayload(form, title, reference, details);
 
     setFormBusy(form, true);
     showEnquiryStatus(form, reference, `Preparing enquiry ${escapeHtml(reference)}…`, "pending");
@@ -997,7 +971,7 @@ document.querySelectorAll("[data-contact-form]").forEach((form) => {
     if (method === "Phone call") {
       const capture = await captureEnquiryRecord(leadPayload);
       const captureNote = leadCaptureSummary(capture);
-      if (capture.sent) {
+      if (capture.confirmed) {
         showEnquiryStatus(
           form,
           reference,
@@ -1008,14 +982,14 @@ document.querySelectorAll("[data-contact-form]").forEach((form) => {
         showEnquiryStatus(
           form,
           reference,
-          `Enquiry ${escapeHtml(reference)} could not be saved. Please call, WhatsApp or email the shop and quote this reference.`,
+          `Enquiry ${escapeHtml(reference)} couldn’t be confirmed. Please call, WhatsApp or email the shop and quote this reference.`,
           "error"
         );
       }
       showEnquiryFallback(form, { whatsappUrl, mailtoUrl });
-      if (capture.sent) startEnquiryCooldown();
+      if (capture.confirmed) startEnquiryCooldown();
       setFormBusy(form, false);
-      if (capture.sent) {
+      if (capture.confirmed) {
         trackGenerateLead(form, { enquiry_type: title, contact_method: "phone_form" });
       }
       return;
