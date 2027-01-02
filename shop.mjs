@@ -1,6 +1,8 @@
 import { products, models, repairPrices, privateApi } from './shop-data.mjs?v=20270101-shop2';
 import { money, availability, repairEstimate, printChoices, printEstimate, validPrint, matchesProduct, screenModels } from './shop-logic.mjs?v=20270101-shop2';
 
+import { setupExpress } from './express-print.mjs?v=8';
+
 const $ = selector => document.querySelector(selector);
 const values = form => Object.fromEntries(new FormData(form));
 const chatLink = (service, lines, label) => {
@@ -233,17 +235,18 @@ function setupPrint(form) {
     for (const option of choices) fields[name].add(new Option(option, option));
   }
   const status = form.querySelector('[role=status]');
-  const submit = form.querySelector('button');
+  const submit = form.querySelector('[type=submit]');
   const upload = $('#pdf-options');
   if (privateApi) {
     upload.hidden = upload.disabled = false;
-    $('[data-print-manual]').hidden = true;
+    for (const el of form.querySelectorAll('[data-manual-only]')) el.hidden = true;
     submit.textContent = 'Upload PDF & request printing';
   }
   function job() {
     const { size, colour, sides, finish } = values(form);
     return { size, colour, sides, finish, pages: fields.pages.valueAsNumber, copies: fields.copies.valueAsNumber };
   }
+  if (!privateApi) return setupExpress(form, job);
   function update() {
     const request = job();
     const price = printEstimate(request);
@@ -256,12 +259,6 @@ function setupPrint(form) {
     event.preventDefault();
     const request = job();
     if (!validPrint(request) || submit.disabled) return;
-    if (!privateApi) {
-      whatsapp('print', ['Please quote for printing and collection.', request.pages + ' pages × ' + request.copies + ' copies',
-        request.size, request.colour, request.sides, request.finish,
-        $('[data-print-total]').textContent]);
-      return;
-    }
     const file = fields.pdf.files[0];
     if (!file || file.size > 10000000 || !(await file.slice(0,5).text()).startsWith('%PDF-')) {
       status.textContent = 'Select a PDF of up to 10 MB.';
